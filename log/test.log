@@ -1,0 +1,722 @@
+  [1m[35m (11.4ms)[0m  [1m[35mCREATE TABLE "schema_migrations" ("version" character varying NOT NULL PRIMARY KEY)[0m
+  [1m[35m (7.7ms)[0m  [1m[35mCREATE TABLE "ar_internal_metadata" ("key" character varying NOT NULL PRIMARY KEY, "value" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL)[0m
+  [1m[36mActiveRecord::SchemaMigration Load (1.4ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[35m (0.4ms)[0m  [1m[34mSELECT pg_try_advisory_lock(2819166243425723100)[0m
+  [1m[36mActiveRecord::SchemaMigration Load (2.3ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[36mActiveRecord::InternalMetadata Load (2.1ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = $1 ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1[0m  [[nil, "environment"]]
+  [1m[36mActiveRecord::InternalMetadata Create (1.4ms)[0m  [1m[32mINSERT INTO "ar_internal_metadata" ("key", "value", "created_at", "updated_at") VALUES ('environment', 'test', '2026-05-27 09:07:18.842531', '2026-05-27 09:07:18.842533') RETURNING "key"[0m
+Migrating to EnablePgcrypto (20260527084821)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35mSQL (9.7ms)[0m  [1m[35mCREATE EXTENSION IF NOT EXISTS "pgcrypto"[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084821') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.7ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateCommunities (20260527084834)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (7.8ms)[0m  [1m[35mCREATE TABLE "communities" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "discord_guild_id" character varying NOT NULL, "name" character varying NOT NULL, "default_timezone" character varying NOT NULL, "max_character_level" integer DEFAULT 20 NOT NULL, "xp_policy" integer NOT NULL, "reward_policy" integer NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL)[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_communities_on_discord_guild_id" ON "communities" ("discord_guild_id")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084834') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateUsers (20260527084838)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (5.5ms)[0m  [1m[35mCREATE TABLE "users" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "discord_user_id" character varying NOT NULL, "username" character varying, "display_name" character varying, "email" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL)[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_users_on_discord_user_id" ON "users" ("discord_user_id")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084838') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.0ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateCommunityMembers (20260527084855)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (10.3ms)[0m  [1m[35mCREATE TABLE "community_members" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "user_id" uuid NOT NULL, "role" integer NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "joined_at" timestamp(6), "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_880260e18d"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_0f0591ae60"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+)[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_community_members_on_community_id" ON "community_members" ("community_id")[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_community_members_on_user_id" ON "community_members" ("user_id")[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_community_members_on_community_id_and_user_id" ON "community_members" ("community_id", "user_id")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084855') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateSpecies (20260527084913)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (6.8ms)[0m  [1m[35mCREATE TABLE "species" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid, "name" character varying NOT NULL, "source" character varying, "is_playable" boolean DEFAULT TRUE NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_678b453e48"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+)[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_species_on_community_id" ON "species" ("community_id")[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_species_on_is_active" ON "species" ("is_active")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084913') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.0ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateBackgrounds (20260527084914)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (6.4ms)[0m  [1m[35mCREATE TABLE "backgrounds" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid, "name" character varying NOT NULL, "source" character varying, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_bff3292e1e"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+)[0m
+  [1m[35m (3.8ms)[0m  [1m[35mCREATE INDEX "index_backgrounds_on_community_id" ON "backgrounds" ("community_id")[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_backgrounds_on_is_active" ON "backgrounds" ("is_active")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084914') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateGameClasses (20260527084915)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (7.5ms)[0m  [1m[35mCREATE TABLE "game_classes" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid, "name" character varying NOT NULL, "source" character varying, "is_playable" boolean DEFAULT TRUE NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_3a2d943534"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+)[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_game_classes_on_community_id" ON "game_classes" ("community_id")[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_game_classes_on_is_active" ON "game_classes" ("is_active")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084915') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.0ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateSubclasses (20260527084917)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (6.6ms)[0m  [1m[35mCREATE TABLE "subclasses" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "game_class_id" uuid NOT NULL, "name" character varying NOT NULL, "source" character varying, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_89e73c85fe"
+FOREIGN KEY ("game_class_id")
+  REFERENCES "game_classes" ("id")
+)[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_subclasses_on_game_class_id" ON "subclasses" ("game_class_id")[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_subclasses_on_is_active" ON "subclasses" ("is_active")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084917') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateCharacters (20260527084928)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (9.1ms)[0m  [1m[35mCREATE TABLE "characters" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "user_id" uuid NOT NULL, "name" character varying NOT NULL, "species_id" uuid, "background_id" uuid, "current_level" integer DEFAULT 1 NOT NULL, "current_xp" integer DEFAULT 0 NOT NULL, "current_gold" decimal(12,2) DEFAULT 0.0 NOT NULL, "status" integer NOT NULL, "notes" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_1d1049a822"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_53a8ea746c"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+, CONSTRAINT "fk_rails_0e9acf526c"
+FOREIGN KEY ("species_id")
+  REFERENCES "species" ("id")
+, CONSTRAINT "fk_rails_4fae6534b3"
+FOREIGN KEY ("background_id")
+  REFERENCES "backgrounds" ("id")
+)[0m
+  [1m[35m (3.0ms)[0m  [1m[35mCREATE INDEX "index_characters_on_community_id" ON "characters" ("community_id")[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_characters_on_user_id" ON "characters" ("user_id")[0m
+  [1m[35m (2.4ms)[0m  [1m[35mCREATE INDEX "index_characters_on_species_id" ON "characters" ("species_id")[0m
+  [1m[35m (2.3ms)[0m  [1m[35mCREATE INDEX "index_characters_on_background_id" ON "characters" ("background_id")[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_characters_on_community_id_and_user_id" ON "characters" ("community_id", "user_id")[0m
+  [1m[35m (3.1ms)[0m  [1m[35mCREATE INDEX "index_characters_on_status" ON "characters" ("status")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084928') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateCharacterClassProgressions (20260527084931)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (5.6ms)[0m  [1m[35mCREATE TABLE "character_class_progressions" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "character_id" uuid NOT NULL, "game_class_id" uuid NOT NULL, "subclass_id" uuid, "level" integer NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_a3ba17c412"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_3e989a786c"
+FOREIGN KEY ("game_class_id")
+  REFERENCES "game_classes" ("id")
+, CONSTRAINT "fk_rails_7e3ff9219b"
+FOREIGN KEY ("subclass_id")
+  REFERENCES "subclasses" ("id")
+)[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_character_class_progressions_on_character_id" ON "character_class_progressions" ("character_id")[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_character_class_progressions_on_game_class_id" ON "character_class_progressions" ("game_class_id")[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_character_class_progressions_on_subclass_id" ON "character_class_progressions" ("subclass_id")[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_ccp_character_class_unique" ON "character_class_progressions" ("character_id", "game_class_id")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084931') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateGameSessions (20260527084940)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (7.4ms)[0m  [1m[35mCREATE TABLE "game_sessions" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "title" character varying NOT NULL, "code" character varying, "description" text, "dm_user_id" uuid NOT NULL, "scheduled_start_at" timestamp(6), "scheduled_end_at" timestamp(6), "actual_start_at" timestamp(6), "actual_end_at" timestamp(6), "min_level" integer, "max_level" integer, "min_players" integer, "max_players" integer NOT NULL, "status" integer NOT NULL, "reward_status" integer NOT NULL, "location" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_361f8a5096"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_e286b20719"
+FOREIGN KEY ("dm_user_id")
+  REFERENCES "users" ("id")
+)[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_community_id" ON "game_sessions" ("community_id")[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_dm_user_id" ON "game_sessions" ("dm_user_id")[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_community_id_and_status" ON "game_sessions" ("community_id", "status")[0m
+  [1m[35m (3.1ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_community_id_and_scheduled_start_at" ON "game_sessions" ("community_id", "scheduled_start_at")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084940') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateSessionApplications (20260527084943)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (8.3ms)[0m  [1m[35mCREATE TABLE "session_applications" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "game_session_id" uuid NOT NULL, "character_id" uuid NOT NULL, "user_id" uuid NOT NULL, "status" integer NOT NULL, "applied_at" timestamp(6) NOT NULL, "confirmed_at" timestamp(6), "notes" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_fcec02543c"
+FOREIGN KEY ("game_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_0ec216dd42"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_a2e829ea51"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+)[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_game_session_id" ON "session_applications" ("game_session_id")[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_character_id" ON "session_applications" ("character_id")[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_user_id" ON "session_applications" ("user_id")[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_session_apps_session_character_unique" ON "session_applications" ("game_session_id", "character_id")[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_game_session_id_and_status" ON "session_applications" ("game_session_id", "status")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084943') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateSessionParticipants (20260527084946)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (7.8ms)[0m  [1m[35mCREATE TABLE "session_participants" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "game_session_id" uuid NOT NULL, "character_id" uuid NOT NULL, "user_id" uuid NOT NULL, "attendance_status" integer NOT NULL, "joined_at" timestamp(6), "left_at" timestamp(6), "notes" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_d5a9cb7490"
+FOREIGN KEY ("game_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_c82d469aee"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_1d0ee5bc82"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+)[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_session_participants_on_game_session_id" ON "session_participants" ("game_session_id")[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_session_participants_on_character_id" ON "session_participants" ("character_id")[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_session_participants_on_user_id" ON "session_participants" ("user_id")[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_session_participants_session_character_unique" ON "session_participants" ("game_session_id", "character_id")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084946') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateRewards (20260527085000)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (8.5ms)[0m  [1m[35mCREATE TABLE "rewards" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "game_session_id" uuid NOT NULL, "character_id" uuid NOT NULL, "xp_amount" integer DEFAULT 0 NOT NULL, "gold_amount" decimal(12,2) DEFAULT 0.0 NOT NULL, "reason" character varying, "notes" text, "granted_by_user_id" uuid NOT NULL, "granted_at" timestamp(6) NOT NULL, "status" integer NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_6a4f362bc8"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_53e9b54d76"
+FOREIGN KEY ("game_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_32511faf3d"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_44931d81ab"
+FOREIGN KEY ("granted_by_user_id")
+  REFERENCES "users" ("id")
+)[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_community_id" ON "rewards" ("community_id")[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_game_session_id" ON "rewards" ("game_session_id")[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_character_id" ON "rewards" ("character_id")[0m
+  [1m[35m (2.4ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_granted_by_user_id" ON "rewards" ("granted_by_user_id")[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_rewards_session_character_unique" ON "rewards" ("game_session_id", "character_id")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085000') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateCharacterLedgers (20260527085003)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (8.7ms)[0m  [1m[35mCREATE TABLE "character_ledgers" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "character_id" uuid NOT NULL, "community_id" uuid NOT NULL, "event_type" integer NOT NULL, "xp_delta" integer, "gold_delta" decimal(12,2), "level_before" integer, "level_after" integer, "related_session_id" uuid, "related_reward_id" uuid, "created_by_user_id" uuid NOT NULL, "reason" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_cd3fa8dd4e"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_7b8152f17c"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_781f774a4b"
+FOREIGN KEY ("related_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_2f0a0d5f66"
+FOREIGN KEY ("related_reward_id")
+  REFERENCES "rewards" ("id")
+, CONSTRAINT "fk_rails_c211eb3955"
+FOREIGN KEY ("created_by_user_id")
+  REFERENCES "users" ("id")
+)[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_character_id" ON "character_ledgers" ("character_id")[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_community_id" ON "character_ledgers" ("community_id")[0m
+  [1m[35m (2.4ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_related_session_id" ON "character_ledgers" ("related_session_id")[0m
+  [1m[35m (2.4ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_related_reward_id" ON "character_ledgers" ("related_reward_id")[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_created_by_user_id" ON "character_ledgers" ("created_by_user_id")[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_character_id_and_created_at" ON "character_ledgers" ("character_id", "created_at")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.6ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085003') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateXpProgressionRules (20260527085006)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (4.0ms)[0m  [1m[35mCREATE TABLE "xp_progression_rules" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "level" integer NOT NULL, "required_total_xp" integer NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_b1868b059c"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+)[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_xp_progression_rules_on_community_id" ON "xp_progression_rules" ("community_id")[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_xp_rules_active_unique" ON "xp_progression_rules" ("community_id", "level") WHERE "is_active"[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085006') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.0ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateRewardBands (20260527085010)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (4.6ms)[0m  [1m[35mCREATE TABLE "reward_bands" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "min_level" integer NOT NULL, "max_level" integer NOT NULL, "base_xp" integer NOT NULL, "base_gold" decimal(12,2) NOT NULL, "extra_gold_per_hour" decimal(12,2), "difficulty_multiplier" decimal(8,4), "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_b270e8e4cc"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+)[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_reward_bands_on_community_id" ON "reward_bands" ("community_id")[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_reward_bands_on_community_id_and_is_active" ON "reward_bands" ("community_id", "is_active")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085010') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.0ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateAuditLogs (20260527085013)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (8.0ms)[0m  [1m[35mCREATE TABLE "audit_logs" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "actor_user_id" uuid NOT NULL, "action" character varying NOT NULL, "entity_type" character varying NOT NULL, "entity_id" uuid NOT NULL, "before" jsonb, "after" jsonb, "reason" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_7d63bd95f9"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_9fbae19ef7"
+FOREIGN KEY ("actor_user_id")
+  REFERENCES "users" ("id")
+)[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_audit_logs_on_community_id" ON "audit_logs" ("community_id")[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_audit_logs_on_actor_user_id" ON "audit_logs" ("actor_user_id")[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_audit_logs_on_community_id_and_created_at" ON "audit_logs" ("community_id", "created_at")[0m
+  [1m[35m (2.4ms)[0m  [1m[35mCREATE INDEX "index_audit_logs_on_entity_type_and_entity_id" ON "audit_logs" ("entity_type", "entity_id")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085013') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.0ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateApiTokens (20260527085016)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (6.6ms)[0m  [1m[35mCREATE TABLE "api_tokens" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "token_digest" character varying NOT NULL, "name" character varying NOT NULL, "last_used_at" timestamp(6), "revoked_at" timestamp(6), "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL)[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_api_tokens_on_token_digest" ON "api_tokens" ("token_digest")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085016') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT[0m
+Migrating to CreateIdempotencyKeys (20260527085019)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[35m (6.9ms)[0m  [1m[35mCREATE TABLE "idempotency_keys" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "api_token_id" uuid NOT NULL, "key" character varying NOT NULL, "request_method" character varying NOT NULL, "request_path" character varying NOT NULL, "request_body_sha256" character varying NOT NULL, "response_status" integer, "response_headers" jsonb, "response_body" jsonb, "locked_at" timestamp(6), "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_873edcb4a1"
+FOREIGN KEY ("api_token_id")
+  REFERENCES "api_tokens" ("id")
+)[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_idempotency_keys_on_api_token_id" ON "idempotency_keys" ("api_token_id")[0m
+  [1m[35m (3.0ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_idempotency_unique" ON "idempotency_keys" ("api_token_id", "key", "request_method", "request_path")[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085019') RETURNING "version"[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT[0m
+  [1m[35m (0.6ms)[0m  [1m[34mSELECT pg_advisory_unlock(2819166243425723100)[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.5ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO "$user", public[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public[0m
+  [1m[35mSQL (0.4ms)[0m  [1m[35mSET search_path TO "$user", public[0m
+  [1m[36mActiveRecord::InternalMetadata Load (2.5ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = $1 ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1[0m  [[nil, "schema_sha1"]]
+  [1m[36mActiveRecord::SchemaMigration Load (1.9ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mTRANSACTION (0.6ms)[0m  [1m[31mROLLBACK[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[31mROLLBACK[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mApiToken Load (2.4ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mApiToken Exists? (0.4ms)[0m  [1m[34mSELECT 1 AS one FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Create (0.6ms)[0m  [1m[32mINSERT INTO "api_tokens" ("token_digest", "name", "last_used_at", "revoked_at", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["token_digest", "[FILTERED]"], ["name", "spec"], ["last_used_at", nil], ["revoked_at", nil], ["created_at", "2026-05-27 09:07:28.681088"], ["updated_at", "2026-05-27 09:07:28.681088"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Started POST "/users" for 127.0.0.1 at 2026-05-27 06:07:28 -0300
+Processing by UsersController#create as HTML
+  Parameters: {"user" => {"discord_user_id" => "u1", "username" => "user1"}}
+  [1m[36mApiToken Load (0.8ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.8ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:07:28.741624"], ["id", "7e72c977-79c3-4957-9362-5207d11f1f43"]]
+  [1m[36mUser Load (1.1ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mUser Exists? (0.9ms)[0m  [1m[34mSELECT 1 AS one FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mUser Create (0.7ms)[0m  [1m[32mINSERT INTO "users" ("discord_user_id", "username", "display_name", "email", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["discord_user_id", "u1"], ["username", "user1"], ["display_name", nil], ["email", "[FILTERED]"], ["created_at", "2026-05-27 09:07:28.782284"], ["updated_at", "2026-05-27 09:07:28.782284"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 45ms (Views: 0.2ms | ActiveRecord: 7.3ms (5 queries, 0 cached) | GC: 0.0ms)
+Started POST "/communities" for 127.0.0.1 at 2026-05-27 06:07:28 -0300
+Processing by CommunitiesController#create as HTML
+  Parameters: {"community" => {"discord_guild_id" => "g1", "name" => "Guild", "default_timezone" => "America/Sao_Paulo", "xp_policy" => "standard", "reward_policy" => "fixed_by_level"}}
+  [1m[36mApiToken Load (0.5ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:07:28.796278"], ["id", "7e72c977-79c3-4957-9362-5207d11f1f43"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mCommunity Exists? (1.2ms)[0m  [1m[34mSELECT 1 AS one FROM "communities" WHERE "communities"."discord_guild_id" = $1 LIMIT $2[0m  [["discord_guild_id", "g1"], ["LIMIT", 1]]
+  [1m[36mCommunity Create (0.6ms)[0m  [1m[32mINSERT INTO "communities" ("discord_guild_id", "name", "default_timezone", "max_character_level", "xp_policy", "reward_policy", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING "id"[0m  [["discord_guild_id", "g1"], ["name", "Guild"], ["default_timezone", "America/Sao_Paulo"], ["max_character_level", 20], ["xp_policy", 0], ["reward_policy", 0], ["is_active", true], ["created_at", "2026-05-27 09:07:28.805118"], ["updated_at", "2026-05-27 09:07:28.805118"]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 12ms (Views: 0.2ms | ActiveRecord: 5.5ms (4 queries, 0 cached) | GC: 0.0ms)
+  [1m[36mCommunity Load (0.8ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "5c2d712f-a825-4534-a3c1-d0e9a100f0be"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mXpProgressionRule Create (1.8ms)[0m  [1m[32mINSERT INTO "xp_progression_rules" ("community_id", "level", "required_total_xp", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["community_id", "5c2d712f-a825-4534-a3c1-d0e9a100f0be"], ["level", 1], ["required_total_xp", 0], ["is_active", true], ["created_at", "2026-05-27 09:07:28.840437"], ["updated_at", "2026-05-27 09:07:28.840437"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mXpProgressionRule Create (0.8ms)[0m  [1m[32mINSERT INTO "xp_progression_rules" ("community_id", "level", "required_total_xp", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["community_id", "5c2d712f-a825-4534-a3c1-d0e9a100f0be"], ["level", 2], ["required_total_xp", 300], ["is_active", true], ["created_at", "2026-05-27 09:07:28.843972"], ["updated_at", "2026-05-27 09:07:28.843972"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mRewardBand Create (1.6ms)[0m  [1m[32mINSERT INTO "reward_bands" ("community_id", "min_level", "max_level", "base_xp", "base_gold", "extra_gold_per_hour", "difficulty_multiplier", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING "id"[0m  [["community_id", "5c2d712f-a825-4534-a3c1-d0e9a100f0be"], ["min_level", 1], ["max_level", 4], ["base_xp", 100], ["base_gold", "10.0"], ["extra_gold_per_hour", nil], ["difficulty_multiplier", nil], ["is_active", true], ["created_at", "2026-05-27 09:07:28.852693"], ["updated_at", "2026-05-27 09:07:28.852693"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Started POST "/communities/5c2d712f-a825-4534-a3c1-d0e9a100f0be/characters" for 127.0.0.1 at 2026-05-27 06:07:28 -0300
+Processing by CharactersController#create as HTML
+  Parameters: {"user_id" => "11e98161-de94-459d-b5fe-530dcae27ba0", "character" => {"name" => "Eldrar", "status" => "active"}, "community_id" => "5c2d712f-a825-4534-a3c1-d0e9a100f0be"}
+  [1m[36mApiToken Load (0.5ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.4ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:07:28.858151"], ["id", "7e72c977-79c3-4957-9362-5207d11f1f43"]]
+  [1m[36mUser Load (0.9ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "11e98161-de94-459d-b5fe-530dcae27ba0"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.5ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "5c2d712f-a825-4534-a3c1-d0e9a100f0be"], ["LIMIT", 1]]
+  [1m[36mCACHE User Load (0.0ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "11e98161-de94-459d-b5fe-530dcae27ba0"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mCharacter Create (2.2ms)[0m  [1m[32mINSERT INTO "characters" ("community_id", "user_id", "name", "species_id", "background_id", "current_level", "current_xp", "current_gold", "status", "notes", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING "id"[0m  [["community_id", "5c2d712f-a825-4534-a3c1-d0e9a100f0be"], ["user_id", "11e98161-de94-459d-b5fe-530dcae27ba0"], ["name", "Eldrar"], ["species_id", nil], ["background_id", nil], ["current_level", 1], ["current_xp", 0], ["current_gold", "0.0"], ["status", 2], ["notes", nil], ["created_at", "2026-05-27 09:07:28.870359"], ["updated_at", "2026-05-27 09:07:28.870359"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 17ms (Views: 0.2ms | ActiveRecord: 7.1ms (6 queries, 1 cached) | GC: 0.0ms)
+Started POST "/communities/5c2d712f-a825-4534-a3c1-d0e9a100f0be/sessions" for 127.0.0.1 at 2026-05-27 06:07:28 -0300
+Processing by GameSessionsController#create as HTML
+  Parameters: {"session" => {"title" => "One Shot", "dm_discord_user_id" => "u1", "scheduled_start_at" => "2026-05-27T09:07:28Z", "max_players" => "5"}, "community_id" => "5c2d712f-a825-4534-a3c1-d0e9a100f0be"}
+  [1m[36mApiToken Load (0.5ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:07:28.877617"], ["id", "7e72c977-79c3-4957-9362-5207d11f1f43"]]
+  [1m[36mUser Load (0.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "5c2d712f-a825-4534-a3c1-d0e9a100f0be"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mUser Load (0.9ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "11e98161-de94-459d-b5fe-530dcae27ba0"], ["LIMIT", 1]]
+  [1m[36mGameSession Create (1.7ms)[0m  [1m[32mINSERT INTO "game_sessions" ("community_id", "title", "code", "description", "dm_user_id", "scheduled_start_at", "scheduled_end_at", "actual_start_at", "actual_end_at", "min_level", "max_level", "min_players", "max_players", "status", "reward_status", "location", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) RETURNING "id"[0m  [["community_id", "5c2d712f-a825-4534-a3c1-d0e9a100f0be"], ["title", "One Shot"], ["code", nil], ["description", nil], ["dm_user_id", "11e98161-de94-459d-b5fe-530dcae27ba0"], ["scheduled_start_at", "2026-05-27 09:07:28"], ["scheduled_end_at", nil], ["actual_start_at", nil], ["actual_end_at", nil], ["min_level", nil], ["max_level", nil], ["min_players", nil], ["max_players", 5], ["status", 0], ["reward_status", 0], ["location", nil], ["created_at", "2026-05-27 09:07:28.891413"], ["updated_at", "2026-05-27 09:07:28.891413"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 18ms (Views: 0.2ms | ActiveRecord: 6.9ms (6 queries, 0 cached) | GC: 0.0ms)
+Started POST "/communities/5c2d712f-a825-4534-a3c1-d0e9a100f0be/sessions/a95b330e-bfb7-4425-b665-8e43fb8d1fdb/participants" for 127.0.0.1 at 2026-05-27 06:07:28 -0300
+Processing by SessionParticipantsController#create as HTML
+  Parameters: {"participant" => {"character_id" => "40f8789c-ccb8-4c1a-be71-e237cde2a241", "user_id" => "11e98161-de94-459d-b5fe-530dcae27ba0", "attendance_status" => "present"}, "community_id" => "5c2d712f-a825-4534-a3c1-d0e9a100f0be", "session_id" => "a95b330e-bfb7-4425-b665-8e43fb8d1fdb"}
+  [1m[36mApiToken Load (0.4ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:07:28.897182"], ["id", "7e72c977-79c3-4957-9362-5207d11f1f43"]]
+  [1m[36mCommunity Load (0.6ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "5c2d712f-a825-4534-a3c1-d0e9a100f0be"], ["LIMIT", 1]]
+Completed 404 Not Found in 4ms (ActiveRecord: 1.5ms (3 queries, 0 cached) | GC: 0.0ms)
+  
+ActiveRecord::RecordNotFound (Couldn't find GameSession without an ID):
+  
+app/controllers/session_participants_controller.rb:25:in 'SessionParticipantsController#session'
+app/controllers/session_participants_controller.rb:7:in 'SessionParticipantsController#create'
+  [1m[36mTRANSACTION (0.9ms)[0m  [1m[31mROLLBACK[0m
+  [1m[36mActiveRecord::InternalMetadata Load (2.7ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = $1 ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1[0m  [[nil, "schema_sha1"]]
+  [1m[36mActiveRecord::SchemaMigration Load (1.9ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mApiToken Load (2.3ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mApiToken Exists? (0.5ms)[0m  [1m[34mSELECT 1 AS one FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Create (0.7ms)[0m  [1m[32mINSERT INTO "api_tokens" ("token_digest", "name", "last_used_at", "revoked_at", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["token_digest", "[FILTERED]"], ["name", "spec"], ["last_used_at", nil], ["revoked_at", nil], ["created_at", "2026-05-27 09:07:56.041119"], ["updated_at", "2026-05-27 09:07:56.041119"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Started POST "/users" for 127.0.0.1 at 2026-05-27 06:07:56 -0300
+Processing by UsersController#create as HTML
+  Parameters: {"user" => {"discord_user_id" => "u1", "username" => "user1"}}
+  [1m[36mApiToken Load (0.8ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.8ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:07:56.109071"], ["id", "87170895-acf0-49e5-a8a4-d5e972eb8fb3"]]
+  [1m[36mUser Load (1.3ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mUser Exists? (1.0ms)[0m  [1m[34mSELECT 1 AS one FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mUser Create (0.6ms)[0m  [1m[32mINSERT INTO "users" ("discord_user_id", "username", "display_name", "email", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["discord_user_id", "u1"], ["username", "user1"], ["display_name", nil], ["email", "[FILTERED]"], ["created_at", "2026-05-27 09:07:56.134857"], ["updated_at", "2026-05-27 09:07:56.134857"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 30ms (Views: 0.2ms | ActiveRecord: 7.8ms (5 queries, 0 cached) | GC: 0.0ms)
+Started POST "/communities" for 127.0.0.1 at 2026-05-27 06:07:56 -0300
+Processing by CommunitiesController#create as HTML
+  Parameters: {"community" => {"discord_guild_id" => "g1", "name" => "Guild", "default_timezone" => "America/Sao_Paulo", "xp_policy" => "standard", "reward_policy" => "fixed_by_level"}}
+  [1m[36mApiToken Load (0.5ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:07:56.143365"], ["id", "87170895-acf0-49e5-a8a4-d5e972eb8fb3"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mCommunity Exists? (1.6ms)[0m  [1m[34mSELECT 1 AS one FROM "communities" WHERE "communities"."discord_guild_id" = $1 LIMIT $2[0m  [["discord_guild_id", "g1"], ["LIMIT", 1]]
+  [1m[36mCommunity Create (0.5ms)[0m  [1m[32mINSERT INTO "communities" ("discord_guild_id", "name", "default_timezone", "max_character_level", "xp_policy", "reward_policy", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING "id"[0m  [["discord_guild_id", "g1"], ["name", "Guild"], ["default_timezone", "America/Sao_Paulo"], ["max_character_level", 20], ["xp_policy", 0], ["reward_policy", 0], ["is_active", true], ["created_at", "2026-05-27 09:07:56.159034"], ["updated_at", "2026-05-27 09:07:56.159034"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 19ms (Views: 0.2ms | ActiveRecord: 6.0ms (4 queries, 0 cached) | GC: 0.0ms)
+  [1m[36mCommunity Load (0.9ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "935cd2d3-4081-4985-9b96-4b0c7dae8df1"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mXpProgressionRule Create (1.6ms)[0m  [1m[32mINSERT INTO "xp_progression_rules" ("community_id", "level", "required_total_xp", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["community_id", "935cd2d3-4081-4985-9b96-4b0c7dae8df1"], ["level", 1], ["required_total_xp", 0], ["is_active", true], ["created_at", "2026-05-27 09:07:56.184398"], ["updated_at", "2026-05-27 09:07:56.184398"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mXpProgressionRule Create (0.9ms)[0m  [1m[32mINSERT INTO "xp_progression_rules" ("community_id", "level", "required_total_xp", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["community_id", "935cd2d3-4081-4985-9b96-4b0c7dae8df1"], ["level", 2], ["required_total_xp", 300], ["is_active", true], ["created_at", "2026-05-27 09:07:56.187963"], ["updated_at", "2026-05-27 09:07:56.187963"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mRewardBand Create (1.5ms)[0m  [1m[32mINSERT INTO "reward_bands" ("community_id", "min_level", "max_level", "base_xp", "base_gold", "extra_gold_per_hour", "difficulty_multiplier", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING "id"[0m  [["community_id", "935cd2d3-4081-4985-9b96-4b0c7dae8df1"], ["min_level", 1], ["max_level", 4], ["base_xp", 100], ["base_gold", "10.0"], ["extra_gold_per_hour", nil], ["difficulty_multiplier", nil], ["is_active", true], ["created_at", "2026-05-27 09:07:56.199464"], ["updated_at", "2026-05-27 09:07:56.199464"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Started POST "/communities/935cd2d3-4081-4985-9b96-4b0c7dae8df1/characters" for 127.0.0.1 at 2026-05-27 06:07:56 -0300
+Processing by CharactersController#create as HTML
+  Parameters: {"user_id" => "741f31e4-ce7a-45df-a596-fefe604cd710", "character" => {"name" => "Eldrar", "status" => "active"}, "community_id" => "935cd2d3-4081-4985-9b96-4b0c7dae8df1"}
+  [1m[36mApiToken Load (0.5ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:07:56.205420"], ["id", "87170895-acf0-49e5-a8a4-d5e972eb8fb3"]]
+  [1m[36mUser Load (0.8ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "741f31e4-ce7a-45df-a596-fefe604cd710"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "935cd2d3-4081-4985-9b96-4b0c7dae8df1"], ["LIMIT", 1]]
+  [1m[36mCACHE User Load (0.0ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "741f31e4-ce7a-45df-a596-fefe604cd710"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mCharacter Create (2.3ms)[0m  [1m[32mINSERT INTO "characters" ("community_id", "user_id", "name", "species_id", "background_id", "current_level", "current_xp", "current_gold", "status", "notes", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING "id"[0m  [["community_id", "935cd2d3-4081-4985-9b96-4b0c7dae8df1"], ["user_id", "741f31e4-ce7a-45df-a596-fefe604cd710"], ["name", "Eldrar"], ["species_id", nil], ["background_id", nil], ["current_level", 1], ["current_xp", 0], ["current_gold", "0.0"], ["status", 2], ["notes", nil], ["created_at", "2026-05-27 09:07:56.224314"], ["updated_at", "2026-05-27 09:07:56.224314"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 24ms (Views: 0.2ms | ActiveRecord: 7.6ms (6 queries, 1 cached) | GC: 0.0ms)
+Started POST "/communities/935cd2d3-4081-4985-9b96-4b0c7dae8df1/sessions" for 127.0.0.1 at 2026-05-27 06:07:56 -0300
+Processing by GameSessionsController#create as HTML
+  Parameters: {"session" => {"title" => "One Shot", "dm_discord_user_id" => "u1", "scheduled_start_at" => "2026-05-27T09:07:56Z", "max_players" => "5"}, "community_id" => "935cd2d3-4081-4985-9b96-4b0c7dae8df1"}
+  [1m[36mApiToken Load (0.6ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:07:56.232109"], ["id", "87170895-acf0-49e5-a8a4-d5e972eb8fb3"]]
+  [1m[36mUser Load (0.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "935cd2d3-4081-4985-9b96-4b0c7dae8df1"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mUser Load (1.0ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "741f31e4-ce7a-45df-a596-fefe604cd710"], ["LIMIT", 1]]
+  [1m[36mGameSession Create (1.6ms)[0m  [1m[32mINSERT INTO "game_sessions" ("community_id", "title", "code", "description", "dm_user_id", "scheduled_start_at", "scheduled_end_at", "actual_start_at", "actual_end_at", "min_level", "max_level", "min_players", "max_players", "status", "reward_status", "location", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) RETURNING "id"[0m  [["community_id", "935cd2d3-4081-4985-9b96-4b0c7dae8df1"], ["title", "One Shot"], ["code", nil], ["description", nil], ["dm_user_id", "741f31e4-ce7a-45df-a596-fefe604cd710"], ["scheduled_start_at", "2026-05-27 09:07:56"], ["scheduled_end_at", nil], ["actual_start_at", nil], ["actual_end_at", nil], ["min_level", nil], ["max_level", nil], ["min_players", nil], ["max_players", 5], ["status", 0], ["reward_status", 0], ["location", nil], ["created_at", "2026-05-27 09:07:56.249460"], ["updated_at", "2026-05-27 09:07:56.249460"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 22ms (Views: 0.2ms | ActiveRecord: 7.3ms (6 queries, 0 cached) | GC: 0.0ms)
+Started POST "/communities/935cd2d3-4081-4985-9b96-4b0c7dae8df1/sessions/cb80f4df-43e8-4137-8689-d40055aecd80/participants" for 127.0.0.1 at 2026-05-27 06:07:56 -0300
+Processing by SessionParticipantsController#create as HTML
+  Parameters: {"participant" => {"character_id" => "8d279333-2e1d-475a-b194-c2944b37c6ac", "user_id" => "741f31e4-ce7a-45df-a596-fefe604cd710", "attendance_status" => "present"}, "community_id" => "935cd2d3-4081-4985-9b96-4b0c7dae8df1", "session_id" => "cb80f4df-43e8-4137-8689-d40055aecd80"}
+  [1m[36mApiToken Load (0.5ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:07:56.258557"], ["id", "87170895-acf0-49e5-a8a4-d5e972eb8fb3"]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "935cd2d3-4081-4985-9b96-4b0c7dae8df1"], ["LIMIT", 1]]
+  [1m[36mGameSession Load (1.4ms)[0m  [1m[34mSELECT "game_sessions".* FROM "game_sessions" WHERE "game_sessions"."community_id" = $1 AND "game_sessions"."id" = $2 LIMIT $3[0m  [["community_id", "935cd2d3-4081-4985-9b96-4b0c7dae8df1"], ["id", "cb80f4df-43e8-4137-8689-d40055aecd80"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mCharacter Load (1.7ms)[0m  [1m[34mSELECT "characters".* FROM "characters" WHERE "characters"."id" = $1 LIMIT $2[0m  [["id", "8d279333-2e1d-475a-b194-c2944b37c6ac"], ["LIMIT", 1]]
+  [1m[36mUser Load (0.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "741f31e4-ce7a-45df-a596-fefe604cd710"], ["LIMIT", 1]]
+  [1m[36mSessionParticipant Create (1.7ms)[0m  [1m[32mINSERT INTO "session_participants" ("game_session_id", "character_id", "user_id", "attendance_status", "joined_at", "left_at", "notes", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING "id"[0m  [["game_session_id", "cb80f4df-43e8-4137-8689-d40055aecd80"], ["character_id", "8d279333-2e1d-475a-b194-c2944b37c6ac"], ["user_id", "741f31e4-ce7a-45df-a596-fefe604cd710"], ["attendance_status", 0], ["joined_at", nil], ["left_at", nil], ["notes", nil], ["created_at", "2026-05-27 09:07:56.276055"], ["updated_at", "2026-05-27 09:07:56.276055"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 22ms (Views: 0.2ms | ActiveRecord: 9.3ms (7 queries, 0 cached) | GC: 0.0ms)
+Started POST "/communities/935cd2d3-4081-4985-9b96-4b0c7dae8df1/sessions/cb80f4df-43e8-4137-8689-d40055aecd80/complete" for 127.0.0.1 at 2026-05-27 06:07:56 -0300
+Processing by GameSessionsController#complete as HTML
+  Parameters: {"community_id" => "935cd2d3-4081-4985-9b96-4b0c7dae8df1", "id" => "cb80f4df-43e8-4137-8689-d40055aecd80"}
+  [1m[36mApiToken Load (0.4ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:07:56.281199"], ["id", "87170895-acf0-49e5-a8a4-d5e972eb8fb3"]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "935cd2d3-4081-4985-9b96-4b0c7dae8df1"], ["LIMIT", 1]]
+Completed 404 Not Found in 4ms (ActiveRecord: 1.3ms (3 queries, 0 cached) | GC: 0.0ms)
+  
+ActiveRecord::RecordNotFound (Couldn't find GameSession without an ID):
+  
+app/controllers/game_sessions_controller.rb:51:in 'GameSessionsController#complete'
+  [1m[36mTRANSACTION (0.7ms)[0m  [1m[31mROLLBACK[0m
+  [1m[36mActiveRecord::InternalMetadata Load (2.6ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = $1 ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1[0m  [[nil, "schema_sha1"]]
+  [1m[36mActiveRecord::SchemaMigration Load (1.9ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mApiToken Load (2.4ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mApiToken Exists? (0.5ms)[0m  [1m[34mSELECT 1 AS one FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Create (0.7ms)[0m  [1m[32mINSERT INTO "api_tokens" ("token_digest", "name", "last_used_at", "revoked_at", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["token_digest", "[FILTERED]"], ["name", "spec"], ["last_used_at", nil], ["revoked_at", nil], ["created_at", "2026-05-27 09:08:42.322332"], ["updated_at", "2026-05-27 09:08:42.322332"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Started POST "/users" for 127.0.0.1 at 2026-05-27 06:08:42 -0300
+Processing by UsersController#create as HTML
+  Parameters: {"user" => {"discord_user_id" => "u1", "username" => "user1"}}
+  [1m[36mApiToken Load (0.8ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.9ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:42.391616"], ["id", "a6cf4a06-3093-4835-942e-f612c9b49e87"]]
+  [1m[36mUser Load (1.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mUser Exists? (1.1ms)[0m  [1m[34mSELECT 1 AS one FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mUser Create (0.5ms)[0m  [1m[32mINSERT INTO "users" ("discord_user_id", "username", "display_name", "email", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["discord_user_id", "u1"], ["username", "user1"], ["display_name", nil], ["email", "[FILTERED]"], ["created_at", "2026-05-27 09:08:42.419076"], ["updated_at", "2026-05-27 09:08:42.419076"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 33ms (Views: 0.3ms | ActiveRecord: 8.4ms (5 queries, 0 cached) | GC: 0.0ms)
+Started POST "/communities" for 127.0.0.1 at 2026-05-27 06:08:42 -0300
+Processing by CommunitiesController#create as HTML
+  Parameters: {"community" => {"discord_guild_id" => "g1", "name" => "Guild", "default_timezone" => "America/Sao_Paulo", "xp_policy" => "standard", "reward_policy" => "fixed_by_level"}}
+  [1m[36mApiToken Load (0.6ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:42.428264"], ["id", "a6cf4a06-3093-4835-942e-f612c9b49e87"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mCommunity Exists? (1.7ms)[0m  [1m[34mSELECT 1 AS one FROM "communities" WHERE "communities"."discord_guild_id" = $1 LIMIT $2[0m  [["discord_guild_id", "g1"], ["LIMIT", 1]]
+  [1m[36mCommunity Create (0.5ms)[0m  [1m[32mINSERT INTO "communities" ("discord_guild_id", "name", "default_timezone", "max_character_level", "xp_policy", "reward_policy", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING "id"[0m  [["discord_guild_id", "g1"], ["name", "Guild"], ["default_timezone", "America/Sao_Paulo"], ["max_character_level", 20], ["xp_policy", 0], ["reward_policy", 0], ["is_active", true], ["created_at", "2026-05-27 09:08:42.444586"], ["updated_at", "2026-05-27 09:08:42.444586"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 20ms (Views: 0.2ms | ActiveRecord: 6.8ms (4 queries, 0 cached) | GC: 0.0ms)
+  [1m[36mCommunity Load (0.8ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mXpProgressionRule Create (1.8ms)[0m  [1m[32mINSERT INTO "xp_progression_rules" ("community_id", "level", "required_total_xp", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["community_id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["level", 1], ["required_total_xp", 0], ["is_active", true], ["created_at", "2026-05-27 09:08:42.469691"], ["updated_at", "2026-05-27 09:08:42.469691"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mXpProgressionRule Create (1.0ms)[0m  [1m[32mINSERT INTO "xp_progression_rules" ("community_id", "level", "required_total_xp", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["community_id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["level", 2], ["required_total_xp", 300], ["is_active", true], ["created_at", "2026-05-27 09:08:42.473450"], ["updated_at", "2026-05-27 09:08:42.473450"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mRewardBand Create (1.5ms)[0m  [1m[32mINSERT INTO "reward_bands" ("community_id", "min_level", "max_level", "base_xp", "base_gold", "extra_gold_per_hour", "difficulty_multiplier", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING "id"[0m  [["community_id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["min_level", 1], ["max_level", 4], ["base_xp", 100], ["base_gold", "10.0"], ["extra_gold_per_hour", nil], ["difficulty_multiplier", nil], ["is_active", true], ["created_at", "2026-05-27 09:08:42.485376"], ["updated_at", "2026-05-27 09:08:42.485376"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Started POST "/communities/6e1fcf46-8b76-407b-a488-de6c1e609fd0/characters" for 127.0.0.1 at 2026-05-27 06:08:42 -0300
+Processing by CharactersController#create as HTML
+  Parameters: {"user_id" => "bb58f050-afc1-42f3-b35b-c3abee0abc94", "character" => {"name" => "Eldrar", "status" => "active"}, "community_id" => "6e1fcf46-8b76-407b-a488-de6c1e609fd0"}
+  [1m[36mApiToken Load (0.5ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:42.490970"], ["id", "a6cf4a06-3093-4835-942e-f612c9b49e87"]]
+  [1m[36mUser Load (0.8ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["LIMIT", 1]]
+  [1m[36mCACHE User Load (0.0ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mCharacter Create (2.0ms)[0m  [1m[32mINSERT INTO "characters" ("community_id", "user_id", "name", "species_id", "background_id", "current_level", "current_xp", "current_gold", "status", "notes", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING "id"[0m  [["community_id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["user_id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["name", "Eldrar"], ["species_id", nil], ["background_id", nil], ["current_level", 1], ["current_xp", 0], ["current_gold", "0.0"], ["status", 2], ["notes", nil], ["created_at", "2026-05-27 09:08:42.506463"], ["updated_at", "2026-05-27 09:08:42.506463"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 20ms (Views: 0.2ms | ActiveRecord: 7.3ms (6 queries, 1 cached) | GC: 0.0ms)
+Started POST "/communities/6e1fcf46-8b76-407b-a488-de6c1e609fd0/sessions" for 127.0.0.1 at 2026-05-27 06:08:42 -0300
+Processing by GameSessionsController#create as HTML
+  Parameters: {"session" => {"title" => "One Shot", "dm_discord_user_id" => "u1", "scheduled_start_at" => "2026-05-27T09:08:42Z", "max_players" => "5"}, "community_id" => "6e1fcf46-8b76-407b-a488-de6c1e609fd0"}
+  [1m[36mApiToken Load (0.5ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:42.515871"], ["id", "a6cf4a06-3093-4835-942e-f612c9b49e87"]]
+  [1m[36mUser Load (0.5ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.5ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mUser Load (0.9ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["LIMIT", 1]]
+  [1m[36mGameSession Create (1.2ms)[0m  [1m[32mINSERT INTO "game_sessions" ("community_id", "title", "code", "description", "dm_user_id", "scheduled_start_at", "scheduled_end_at", "actual_start_at", "actual_end_at", "min_level", "max_level", "min_players", "max_players", "status", "reward_status", "location", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) RETURNING "id"[0m  [["community_id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["title", "One Shot"], ["code", nil], ["description", nil], ["dm_user_id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["scheduled_start_at", "2026-05-27 09:08:42"], ["scheduled_end_at", nil], ["actual_start_at", nil], ["actual_end_at", nil], ["min_level", nil], ["max_level", nil], ["min_players", nil], ["max_players", 5], ["status", 0], ["reward_status", 0], ["location", nil], ["created_at", "2026-05-27 09:08:42.534060"], ["updated_at", "2026-05-27 09:08:42.534060"]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 23ms (Views: 0.2ms | ActiveRecord: 7.6ms (6 queries, 0 cached) | GC: 0.0ms)
+Started POST "/communities/6e1fcf46-8b76-407b-a488-de6c1e609fd0/sessions/59fa72e4-d7bf-4134-839d-dd45a9e4e11a/participants" for 127.0.0.1 at 2026-05-27 06:08:42 -0300
+Processing by SessionParticipantsController#create as HTML
+  Parameters: {"participant" => {"character_id" => "6833a148-e376-4715-9bc0-640a93ef48e8", "user_id" => "bb58f050-afc1-42f3-b35b-c3abee0abc94", "attendance_status" => "present"}, "community_id" => "6e1fcf46-8b76-407b-a488-de6c1e609fd0", "session_id" => "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"}
+  [1m[36mApiToken Load (0.5ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.6ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:42.540777"], ["id", "a6cf4a06-3093-4835-942e-f612c9b49e87"]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["LIMIT", 1]]
+  [1m[36mGameSession Load (1.3ms)[0m  [1m[34mSELECT "game_sessions".* FROM "game_sessions" WHERE "game_sessions"."community_id" = $1 AND "game_sessions"."id" = $2 LIMIT $3[0m  [["community_id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["id", "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mCharacter Load (1.6ms)[0m  [1m[34mSELECT "characters".* FROM "characters" WHERE "characters"."id" = $1 LIMIT $2[0m  [["id", "6833a148-e376-4715-9bc0-640a93ef48e8"], ["LIMIT", 1]]
+  [1m[36mUser Load (0.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["LIMIT", 1]]
+  [1m[36mSessionParticipant Create (1.3ms)[0m  [1m[32mINSERT INTO "session_participants" ("game_session_id", "character_id", "user_id", "attendance_status", "joined_at", "left_at", "notes", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING "id"[0m  [["game_session_id", "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"], ["character_id", "6833a148-e376-4715-9bc0-640a93ef48e8"], ["user_id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["attendance_status", 0], ["joined_at", nil], ["left_at", nil], ["notes", nil], ["created_at", "2026-05-27 09:08:42.557875"], ["updated_at", "2026-05-27 09:08:42.557875"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 21ms (Views: 0.1ms | ActiveRecord: 9.4ms (7 queries, 0 cached) | GC: 0.0ms)
+Started POST "/communities/6e1fcf46-8b76-407b-a488-de6c1e609fd0/sessions/59fa72e4-d7bf-4134-839d-dd45a9e4e11a/complete" for 127.0.0.1 at 2026-05-27 06:08:42 -0300
+Processing by GameSessionsController#complete as HTML
+  Parameters: {"community_id" => "6e1fcf46-8b76-407b-a488-de6c1e609fd0", "id" => "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"}
+  [1m[36mApiToken Load (0.4ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:42.562213"], ["id", "a6cf4a06-3093-4835-942e-f612c9b49e87"]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["LIMIT", 1]]
+  [1m[36mGameSession Load (0.5ms)[0m  [1m[34mSELECT "game_sessions".* FROM "game_sessions" WHERE "game_sessions"."community_id" = $1 AND "game_sessions"."id" = $2 LIMIT $3[0m  [["community_id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["id", "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mGameSession Update (1.2ms)[0m  [1m[33mUPDATE "game_sessions" SET "actual_end_at" = $1, "status" = $2, "updated_at" = $3 WHERE "game_sessions"."id" = $4[0m  [["actual_end_at", "2026-05-27 09:08:42.566478"], ["status", 5], ["updated_at", "2026-05-27 09:08:42.567130"], ["id", "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 200 OK in 8ms (Views: 0.2ms | ActiveRecord: 3.6ms (5 queries, 0 cached) | GC: 0.0ms)
+Started POST "/communities/6e1fcf46-8b76-407b-a488-de6c1e609fd0/sessions/59fa72e4-d7bf-4134-839d-dd45a9e4e11a/rewards/grant" for 127.0.0.1 at 2026-05-27 06:08:42 -0300
+Processing by RewardsController#grant as HTML
+  Parameters: {"grant" => {"actor_discord_user_id" => "u1", "reason" => "Conclusão", "rewards" => [{"character_id" => "6833a148-e376-4715-9bc0-640a93ef48e8", "xp_amount" => "100", "gold_amount" => "10"}]}, "community_id" => "6e1fcf46-8b76-407b-a488-de6c1e609fd0", "session_id" => "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"}
+  [1m[36mApiToken Load (0.4ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.6ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:42.575786"], ["id", "a6cf4a06-3093-4835-942e-f612c9b49e87"]]
+  [1m[36mIdempotencyKey Load (1.5ms)[0m  [1m[34mSELECT "idempotency_keys".* FROM "idempotency_keys" WHERE "idempotency_keys"."api_token_id" = $1 AND "idempotency_keys"."key" = $2 AND "idempotency_keys"."request_method" = $3 AND "idempotency_keys"."request_path" = $4 LIMIT $5[0m  [["api_token_id", "[FILTERED]"], ["key", "k1"], ["request_method", "POST"], ["request_path", "/communities/6e1fcf46-8b76-407b-a488-de6c1e609fd0/sessions/59fa72e4-d7bf-4134-839d-dd45a9e4e11a/rewards/grant"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mApiToken Load (1.4ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."id" = $1 LIMIT $2[0m  [["id", "a6cf4a06-3093-4835-942e-f612c9b49e87"], ["LIMIT", 1]]
+  [1m[36mIdempotencyKey Create (0.9ms)[0m  [1m[32mINSERT INTO "idempotency_keys" ("api_token_id", "key", "request_method", "request_path", "request_body_sha256", "response_status", "response_headers", "response_body", "locked_at", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING "id"[0m  [["api_token_id", "[FILTERED]"], ["key", "k1"], ["request_method", "POST"], ["request_path", "/communities/6e1fcf46-8b76-407b-a488-de6c1e609fd0/sessions/59fa72e4-d7bf-4134-839d-dd45a9e4e11a/rewards/grant"], ["request_body_sha256", "045b5ff8cd12d37e92824a1341cd6da4fc8fabcdc31959b3c0a3b342b2561162"], ["response_status", nil], ["response_headers", nil], ["response_body", nil], ["locked_at", "2026-05-27 09:08:42.584675"], ["created_at", "2026-05-27 09:08:42.591689"], ["updated_at", "2026-05-27 09:08:42.591689"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mUser Load (0.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["LIMIT", 1]]
+  [1m[36mGameSession Load (0.5ms)[0m  [1m[34mSELECT "game_sessions".* FROM "game_sessions" WHERE "game_sessions"."community_id" = $1 AND "game_sessions"."id" = $2 LIMIT $3[0m  [["community_id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["id", "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"], ["LIMIT", 1]]
+  [1m[36mXpProgressionRule Load (1.0ms)[0m  [1m[34mSELECT "xp_progression_rules".* FROM "xp_progression_rules" WHERE "xp_progression_rules"."community_id" = $1 AND "xp_progression_rules"."is_active" = $2[0m  [["community_id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["is_active", true]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mCharacter Load (1.2ms)[0m  [1m[37mSELECT "characters".* FROM "characters" WHERE "characters"."id" = $1 LIMIT $2 FOR UPDATE[0m  [["id", "6833a148-e376-4715-9bc0-640a93ef48e8"], ["LIMIT", 1]]
+  [1m[36mSessionParticipant Load (1.0ms)[0m  [1m[34mSELECT "session_participants".* FROM "session_participants" WHERE "session_participants"."game_session_id" = $1 AND "session_participants"."character_id" = $2 LIMIT $3[0m  [["game_session_id", "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"], ["character_id", "6833a148-e376-4715-9bc0-640a93ef48e8"], ["LIMIT", 1]]
+  [1m[36mReward Exists? (1.4ms)[0m  [1m[34mSELECT 1 AS one FROM "rewards" WHERE "rewards"."game_session_id" = $1 AND "rewards"."character_id" = $2 LIMIT $3[0m  [["game_session_id", "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"], ["character_id", "6833a148-e376-4715-9bc0-640a93ef48e8"], ["LIMIT", 1]]
+  [1m[36mCACHE Community Load (0.0ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["LIMIT", 1]]
+  [1m[36mGameSession Load (1.1ms)[0m  [1m[34mSELECT "game_sessions".* FROM "game_sessions" WHERE "game_sessions"."id" = $1 LIMIT $2[0m  [["id", "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"], ["LIMIT", 1]]
+  [1m[36mCharacter Load (0.6ms)[0m  [1m[34mSELECT "characters".* FROM "characters" WHERE "characters"."id" = $1 LIMIT $2[0m  [["id", "6833a148-e376-4715-9bc0-640a93ef48e8"], ["LIMIT", 1]]
+  [1m[36mUser Load (0.5ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["LIMIT", 1]]
+  [1m[36mReward Create (1.1ms)[0m  [1m[32mINSERT INTO "rewards" ("community_id", "game_session_id", "character_id", "xp_amount", "gold_amount", "reason", "notes", "granted_by_user_id", "granted_at", "status", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING "id"[0m  [["community_id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["game_session_id", "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"], ["character_id", "6833a148-e376-4715-9bc0-640a93ef48e8"], ["xp_amount", 100], ["gold_amount", "10.0"], ["reason", "Conclusão"], ["notes", nil], ["granted_by_user_id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["granted_at", "2026-05-27 09:08:42.611144"], ["status", 1], ["created_at", "2026-05-27 09:08:42.618633"], ["updated_at", "2026-05-27 09:08:42.618633"]]
+  [1m[36mCharacter Update (0.6ms)[0m  [1m[33mUPDATE "characters" SET "current_xp" = $1, "current_gold" = $2, "updated_at" = $3 WHERE "characters"."id" = $4[0m  [["current_xp", 100], ["current_gold", "10.0"], ["updated_at", "2026-05-27 09:08:42.620749"], ["id", "6833a148-e376-4715-9bc0-640a93ef48e8"]]
+  [1m[36mCharacter Load (0.5ms)[0m  [1m[34mSELECT "characters".* FROM "characters" WHERE "characters"."id" = $1 LIMIT $2[0m  [["id", "6833a148-e376-4715-9bc0-640a93ef48e8"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["LIMIT", 1]]
+  [1m[36mUser Load (0.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["LIMIT", 1]]
+  [1m[36mCharacterLedger Create (2.0ms)[0m  [1m[32mINSERT INTO "character_ledgers" ("character_id", "community_id", "event_type", "xp_delta", "gold_delta", "level_before", "level_after", "related_session_id", "related_reward_id", "created_by_user_id", "reason", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING "id"[0m  [["character_id", "6833a148-e376-4715-9bc0-640a93ef48e8"], ["community_id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["event_type", 0], ["xp_delta", 100], ["gold_delta", nil], ["level_before", 1], ["level_after", 1], ["related_session_id", "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"], ["related_reward_id", "d446498c-42f6-4378-9c0f-f12e8d917069"], ["created_by_user_id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["reason", "Conclusão"], ["created_at", "2026-05-27 09:08:42.632717"], ["updated_at", "2026-05-27 09:08:42.632717"]]
+  [1m[36mCharacter Load (0.5ms)[0m  [1m[34mSELECT "characters".* FROM "characters" WHERE "characters"."id" = $1 LIMIT $2[0m  [["id", "6833a148-e376-4715-9bc0-640a93ef48e8"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["LIMIT", 1]]
+  [1m[36mUser Load (0.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["LIMIT", 1]]
+  [1m[36mCharacterLedger Create (0.7ms)[0m  [1m[32mINSERT INTO "character_ledgers" ("character_id", "community_id", "event_type", "xp_delta", "gold_delta", "level_before", "level_after", "related_session_id", "related_reward_id", "created_by_user_id", "reason", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING "id"[0m  [["character_id", "6833a148-e376-4715-9bc0-640a93ef48e8"], ["community_id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["event_type", 1], ["xp_delta", nil], ["gold_delta", "10.0"], ["level_before", 1], ["level_after", 1], ["related_session_id", "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"], ["related_reward_id", "d446498c-42f6-4378-9c0f-f12e8d917069"], ["created_by_user_id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["reason", "Conclusão"], ["created_at", "2026-05-27 09:08:42.637721"], ["updated_at", "2026-05-27 09:08:42.637721"]]
+  [1m[36mCommunity Load (0.5ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["LIMIT", 1]]
+  [1m[36mUser Load (0.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["LIMIT", 1]]
+  [1m[36mAuditLog Create (1.7ms)[0m  [1m[32mINSERT INTO "audit_logs" ("community_id", "actor_user_id", "action", "entity_type", "entity_id", "before", "after", "reason", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING "id"[0m  [["community_id", "6e1fcf46-8b76-407b-a488-de6c1e609fd0"], ["actor_user_id", "bb58f050-afc1-42f3-b35b-c3abee0abc94"], ["action", "reward.grant"], ["entity_type", "Reward"], ["entity_id", "d446498c-42f6-4378-9c0f-f12e8d917069"], ["before", nil], ["after", "{\"id\":\"d446498c-42f6-4378-9c0f-f12e8d917069\",\"character_id\":\"6833a148-e376-4715-9bc0-640a93ef48e8\",\"game_session_id\":\"59fa72e4-d7bf-4134-839d-dd45a9e4e11a\",\"xp_amount\":100,\"gold_amount\":\"10.0\"}"], ["reason", "Conclusão"], ["created_at", "2026-05-27 09:08:42.648704"], ["updated_at", "2026-05-27 09:08:42.648704"]]
+  [1m[36mGameSession Update (0.6ms)[0m  [1m[33mUPDATE "game_sessions" SET "reward_status" = $1, "updated_at" = $2 WHERE "game_sessions"."id" = $3[0m  [["reward_status", 2], ["updated_at", "2026-05-27 09:08:42.651389"], ["id", "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mIdempotencyKey Update (1.0ms)[0m  [1m[33mUPDATE "idempotency_keys" SET "response_status" = $1, "response_headers" = $2, "response_body" = $3, "locked_at" = $4, "updated_at" = $5 WHERE "idempotency_keys"."id" = $6[0m  [["response_status", 201], ["response_headers", "{}"], ["response_body", "{\"created_rewards\":1}"], ["locked_at", nil], ["updated_at", "2026-05-27 09:08:42.653551"], ["id", "8715fe24-fa0a-47d1-8b56-0721951a622d"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 81ms (Views: 0.1ms | ActiveRecord: 36.1ms (31 queries, 1 cached) | GC: 0.0ms)
+Started POST "/communities/6e1fcf46-8b76-407b-a488-de6c1e609fd0/sessions/59fa72e4-d7bf-4134-839d-dd45a9e4e11a/rewards/grant" for 127.0.0.1 at 2026-05-27 06:08:42 -0300
+Processing by RewardsController#grant as HTML
+  Parameters: {"grant" => {"actor_discord_user_id" => "u1", "reason" => "Conclusão", "rewards" => [{"character_id" => "6833a148-e376-4715-9bc0-640a93ef48e8", "xp_amount" => "100", "gold_amount" => "10"}]}, "community_id" => "6e1fcf46-8b76-407b-a488-de6c1e609fd0", "session_id" => "59fa72e4-d7bf-4134-839d-dd45a9e4e11a"}
+  [1m[36mApiToken Load (0.5ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:42.657706"], ["id", "a6cf4a06-3093-4835-942e-f612c9b49e87"]]
+  [1m[36mIdempotencyKey Load (0.4ms)[0m  [1m[34mSELECT "idempotency_keys".* FROM "idempotency_keys" WHERE "idempotency_keys"."api_token_id" = $1 AND "idempotency_keys"."key" = $2 AND "idempotency_keys"."request_method" = $3 AND "idempotency_keys"."request_path" = $4 LIMIT $5[0m  [["api_token_id", "[FILTERED]"], ["key", "k1"], ["request_method", "POST"], ["request_path", "/communities/6e1fcf46-8b76-407b-a488-de6c1e609fd0/sessions/59fa72e4-d7bf-4134-839d-dd45a9e4e11a/rewards/grant"], ["LIMIT", 1]]
+Completed 201 Created in 3ms (Views: 0.1ms | ActiveRecord: 1.4ms (3 queries, 0 cached) | GC: 0.0ms)
+  [1m[36mCharacter Load (0.5ms)[0m  [1m[34mSELECT "characters".* FROM "characters" WHERE "characters"."id" = $1 LIMIT $2[0m  [["id", "6833a148-e376-4715-9bc0-640a93ef48e8"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[31mROLLBACK[0m
+  [1m[36mActiveRecord::InternalMetadata Load (2.4ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = $1 ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1[0m  [[nil, "schema_sha1"]]
+  [1m[36mActiveRecord::SchemaMigration Load (2.0ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mTRANSACTION (0.6ms)[0m  [1m[31mROLLBACK[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[31mROLLBACK[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN[0m
+  [1m[36mApiToken Load (2.2ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mApiToken Exists? (0.7ms)[0m  [1m[34mSELECT 1 AS one FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Create (0.6ms)[0m  [1m[32mINSERT INTO "api_tokens" ("token_digest", "name", "last_used_at", "revoked_at", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["token_digest", "[FILTERED]"], ["name", "spec"], ["last_used_at", nil], ["revoked_at", nil], ["created_at", "2026-05-27 09:08:54.818597"], ["updated_at", "2026-05-27 09:08:54.818597"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Started POST "/users" for 127.0.0.1 at 2026-05-27 06:08:54 -0300
+Processing by UsersController#create as HTML
+  Parameters: {"user" => {"discord_user_id" => "u1", "username" => "user1"}}
+  [1m[36mApiToken Load (0.8ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.8ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:54.853702"], ["id", "7d89dbab-726d-40e1-a05a-7e24ba071be2"]]
+  [1m[36mUser Load (1.3ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mUser Exists? (1.2ms)[0m  [1m[34mSELECT 1 AS one FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mUser Create (0.5ms)[0m  [1m[32mINSERT INTO "users" ("discord_user_id", "username", "display_name", "email", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["discord_user_id", "u1"], ["username", "user1"], ["display_name", nil], ["email", "[FILTERED]"], ["created_at", "2026-05-27 09:08:54.874059"], ["updated_at", "2026-05-27 09:08:54.874059"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 24ms (Views: 0.2ms | ActiveRecord: 8.1ms (5 queries, 0 cached) | GC: 0.0ms)
+Started POST "/communities" for 127.0.0.1 at 2026-05-27 06:08:54 -0300
+Processing by CommunitiesController#create as HTML
+  Parameters: {"community" => {"discord_guild_id" => "g1", "name" => "Guild", "default_timezone" => "America/Sao_Paulo", "xp_policy" => "standard", "reward_policy" => "fixed_by_level"}}
+  [1m[36mApiToken Load (0.5ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:54.881047"], ["id", "7d89dbab-726d-40e1-a05a-7e24ba071be2"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mCommunity Exists? (1.3ms)[0m  [1m[34mSELECT 1 AS one FROM "communities" WHERE "communities"."discord_guild_id" = $1 LIMIT $2[0m  [["discord_guild_id", "g1"], ["LIMIT", 1]]
+  [1m[36mCommunity Create (0.5ms)[0m  [1m[32mINSERT INTO "communities" ("discord_guild_id", "name", "default_timezone", "max_character_level", "xp_policy", "reward_policy", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING "id"[0m  [["discord_guild_id", "g1"], ["name", "Guild"], ["default_timezone", "America/Sao_Paulo"], ["max_character_level", 20], ["xp_policy", 0], ["reward_policy", 0], ["is_active", true], ["created_at", "2026-05-27 09:08:54.890643"], ["updated_at", "2026-05-27 09:08:54.890643"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 12ms (Views: 0.1ms | ActiveRecord: 5.9ms (4 queries, 0 cached) | GC: 0.0ms)
+  [1m[36mCommunity Load (0.9ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mXpProgressionRule Create (1.6ms)[0m  [1m[32mINSERT INTO "xp_progression_rules" ("community_id", "level", "required_total_xp", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["community_id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["level", 1], ["required_total_xp", 0], ["is_active", true], ["created_at", "2026-05-27 09:08:54.903811"], ["updated_at", "2026-05-27 09:08:54.903811"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mXpProgressionRule Create (1.0ms)[0m  [1m[32mINSERT INTO "xp_progression_rules" ("community_id", "level", "required_total_xp", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6) RETURNING "id"[0m  [["community_id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["level", 2], ["required_total_xp", 300], ["is_active", true], ["created_at", "2026-05-27 09:08:54.907142"], ["updated_at", "2026-05-27 09:08:54.907142"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mRewardBand Create (1.4ms)[0m  [1m[32mINSERT INTO "reward_bands" ("community_id", "min_level", "max_level", "base_xp", "base_gold", "extra_gold_per_hour", "difficulty_multiplier", "is_active", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING "id"[0m  [["community_id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["min_level", 1], ["max_level", 4], ["base_xp", 100], ["base_gold", "10.0"], ["extra_gold_per_hour", nil], ["difficulty_multiplier", nil], ["is_active", true], ["created_at", "2026-05-27 09:08:54.916730"], ["updated_at", "2026-05-27 09:08:54.916730"]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Started POST "/communities/2dbc2935-2e90-46c1-bac7-d729b1bc1b71/characters" for 127.0.0.1 at 2026-05-27 06:08:54 -0300
+Processing by CharactersController#create as HTML
+  Parameters: {"user_id" => "f3eac81c-d8a3-4a88-b210-abbc0634dd18", "character" => {"name" => "Eldrar", "status" => "active"}, "community_id" => "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"}
+  [1m[36mApiToken Load (0.4ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:54.921999"], ["id", "7d89dbab-726d-40e1-a05a-7e24ba071be2"]]
+  [1m[36mUser Load (0.8ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.6ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["LIMIT", 1]]
+  [1m[36mCACHE User Load (0.0ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mCharacter Create (2.0ms)[0m  [1m[32mINSERT INTO "characters" ("community_id", "user_id", "name", "species_id", "background_id", "current_level", "current_xp", "current_gold", "status", "notes", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING "id"[0m  [["community_id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["user_id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["name", "Eldrar"], ["species_id", nil], ["background_id", nil], ["current_level", 1], ["current_xp", 0], ["current_gold", "0.0"], ["status", 2], ["notes", nil], ["created_at", "2026-05-27 09:08:54.934659"], ["updated_at", "2026-05-27 09:08:54.934659"]]
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 17ms (Views: 0.2ms | ActiveRecord: 7.5ms (6 queries, 1 cached) | GC: 0.0ms)
+Started POST "/communities/2dbc2935-2e90-46c1-bac7-d729b1bc1b71/sessions" for 127.0.0.1 at 2026-05-27 06:08:54 -0300
+Processing by GameSessionsController#create as HTML
+  Parameters: {"session" => {"title" => "One Shot", "dm_discord_user_id" => "u1", "scheduled_start_at" => "2026-05-27T09:08:54Z", "max_players" => "5"}, "community_id" => "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"}
+  [1m[36mApiToken Load (0.6ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:54.942463"], ["id", "7d89dbab-726d-40e1-a05a-7e24ba071be2"]]
+  [1m[36mUser Load (0.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.5ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mUser Load (1.0ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["LIMIT", 1]]
+  [1m[36mGameSession Create (1.2ms)[0m  [1m[32mINSERT INTO "game_sessions" ("community_id", "title", "code", "description", "dm_user_id", "scheduled_start_at", "scheduled_end_at", "actual_start_at", "actual_end_at", "min_level", "max_level", "min_players", "max_players", "status", "reward_status", "location", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18) RETURNING "id"[0m  [["community_id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["title", "One Shot"], ["code", nil], ["description", nil], ["dm_user_id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["scheduled_start_at", "2026-05-27 09:08:54"], ["scheduled_end_at", nil], ["actual_start_at", nil], ["actual_end_at", nil], ["min_level", nil], ["max_level", nil], ["min_players", nil], ["max_players", 5], ["status", 0], ["reward_status", 0], ["location", nil], ["created_at", "2026-05-27 09:08:54.958259"], ["updated_at", "2026-05-27 09:08:54.958259"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 20ms (Views: 0.1ms | ActiveRecord: 7.4ms (6 queries, 0 cached) | GC: 0.0ms)
+Started POST "/communities/2dbc2935-2e90-46c1-bac7-d729b1bc1b71/sessions/1ce0328f-8e17-4329-b196-dfbbdb9b3bde/participants" for 127.0.0.1 at 2026-05-27 06:08:54 -0300
+Processing by SessionParticipantsController#create as HTML
+  Parameters: {"participant" => {"character_id" => "ab584912-26f0-4f2d-8a83-ac36cd945e52", "user_id" => "f3eac81c-d8a3-4a88-b210-abbc0634dd18", "attendance_status" => "present"}, "community_id" => "2dbc2935-2e90-46c1-bac7-d729b1bc1b71", "session_id" => "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"}
+  [1m[36mApiToken Load (0.4ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:54.963841"], ["id", "7d89dbab-726d-40e1-a05a-7e24ba071be2"]]
+  [1m[36mCommunity Load (0.5ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["LIMIT", 1]]
+  [1m[36mGameSession Load (1.2ms)[0m  [1m[34mSELECT "game_sessions".* FROM "game_sessions" WHERE "game_sessions"."community_id" = $1 AND "game_sessions"."id" = $2 LIMIT $3[0m  [["community_id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["id", "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mCharacter Load (1.7ms)[0m  [1m[34mSELECT "characters".* FROM "characters" WHERE "characters"."id" = $1 LIMIT $2[0m  [["id", "ab584912-26f0-4f2d-8a83-ac36cd945e52"], ["LIMIT", 1]]
+  [1m[36mUser Load (0.5ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["LIMIT", 1]]
+  [1m[36mSessionParticipant Create (1.2ms)[0m  [1m[32mINSERT INTO "session_participants" ("game_session_id", "character_id", "user_id", "attendance_status", "joined_at", "left_at", "notes", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING "id"[0m  [["game_session_id", "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"], ["character_id", "ab584912-26f0-4f2d-8a83-ac36cd945e52"], ["user_id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["attendance_status", 0], ["joined_at", nil], ["left_at", nil], ["notes", nil], ["created_at", "2026-05-27 09:08:54.979449"], ["updated_at", "2026-05-27 09:08:54.979449"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 19ms (Views: 0.1ms | ActiveRecord: 9.1ms (7 queries, 0 cached) | GC: 0.0ms)
+Started POST "/communities/2dbc2935-2e90-46c1-bac7-d729b1bc1b71/sessions/1ce0328f-8e17-4329-b196-dfbbdb9b3bde/complete" for 127.0.0.1 at 2026-05-27 06:08:54 -0300
+Processing by GameSessionsController#complete as HTML
+  Parameters: {"community_id" => "2dbc2935-2e90-46c1-bac7-d729b1bc1b71", "id" => "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"}
+  [1m[36mApiToken Load (0.4ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:54.983940"], ["id", "7d89dbab-726d-40e1-a05a-7e24ba071be2"]]
+  [1m[36mCommunity Load (0.6ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["LIMIT", 1]]
+  [1m[36mGameSession Load (0.5ms)[0m  [1m[34mSELECT "game_sessions".* FROM "game_sessions" WHERE "game_sessions"."community_id" = $1 AND "game_sessions"."id" = $2 LIMIT $3[0m  [["community_id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["id", "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mGameSession Update (1.1ms)[0m  [1m[33mUPDATE "game_sessions" SET "actual_end_at" = $1, "status" = $2, "updated_at" = $3 WHERE "game_sessions"."id" = $4[0m  [["actual_end_at", "2026-05-27 09:08:54.987900"], ["status", 5], ["updated_at", "2026-05-27 09:08:54.988479"], ["id", "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 200 OK in 8ms (Views: 0.1ms | ActiveRecord: 3.7ms (5 queries, 0 cached) | GC: 0.0ms)
+Started POST "/communities/2dbc2935-2e90-46c1-bac7-d729b1bc1b71/sessions/1ce0328f-8e17-4329-b196-dfbbdb9b3bde/rewards/grant" for 127.0.0.1 at 2026-05-27 06:08:54 -0300
+Processing by RewardsController#grant as HTML
+  Parameters: {"grant" => {"actor_discord_user_id" => "u1", "reason" => "Conclusão", "rewards" => [{"character_id" => "ab584912-26f0-4f2d-8a83-ac36cd945e52", "xp_amount" => "100", "gold_amount" => "10"}]}, "community_id" => "2dbc2935-2e90-46c1-bac7-d729b1bc1b71", "session_id" => "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"}
+  [1m[36mApiToken Load (0.4ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:54.994675"], ["id", "7d89dbab-726d-40e1-a05a-7e24ba071be2"]]
+  [1m[36mIdempotencyKey Load (1.5ms)[0m  [1m[34mSELECT "idempotency_keys".* FROM "idempotency_keys" WHERE "idempotency_keys"."api_token_id" = $1 AND "idempotency_keys"."key" = $2 AND "idempotency_keys"."request_method" = $3 AND "idempotency_keys"."request_path" = $4 LIMIT $5[0m  [["api_token_id", "[FILTERED]"], ["key", "k1"], ["request_method", "POST"], ["request_path", "/communities/2dbc2935-2e90-46c1-bac7-d729b1bc1b71/sessions/1ce0328f-8e17-4329-b196-dfbbdb9b3bde/rewards/grant"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mApiToken Load (1.4ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."id" = $1 LIMIT $2[0m  [["id", "7d89dbab-726d-40e1-a05a-7e24ba071be2"], ["LIMIT", 1]]
+  [1m[36mIdempotencyKey Create (0.7ms)[0m  [1m[32mINSERT INTO "idempotency_keys" ("api_token_id", "key", "request_method", "request_path", "request_body_sha256", "response_status", "response_headers", "response_body", "locked_at", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING "id"[0m  [["api_token_id", "[FILTERED]"], ["key", "k1"], ["request_method", "POST"], ["request_path", "/communities/2dbc2935-2e90-46c1-bac7-d729b1bc1b71/sessions/1ce0328f-8e17-4329-b196-dfbbdb9b3bde/rewards/grant"], ["request_body_sha256", "5887dedf6b7c93a7efec8e693020d7fbb1883fc30b7882bc1c5c1a2fc92166a3"], ["response_status", nil], ["response_headers", nil], ["response_body", nil], ["locked_at", "2026-05-27 09:08:55.001320"], ["created_at", "2026-05-27 09:08:55.008075"], ["updated_at", "2026-05-27 09:08:55.008075"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mUser Load (0.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."discord_user_id" = $1 LIMIT $2[0m  [["discord_user_id", "u1"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.5ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["LIMIT", 1]]
+  [1m[36mGameSession Load (0.5ms)[0m  [1m[34mSELECT "game_sessions".* FROM "game_sessions" WHERE "game_sessions"."community_id" = $1 AND "game_sessions"."id" = $2 LIMIT $3[0m  [["community_id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["id", "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"], ["LIMIT", 1]]
+  [1m[36mXpProgressionRule Load (1.1ms)[0m  [1m[34mSELECT "xp_progression_rules".* FROM "xp_progression_rules" WHERE "xp_progression_rules"."community_id" = $1 AND "xp_progression_rules"."is_active" = $2[0m  [["community_id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["is_active", true]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mCharacter Load (1.0ms)[0m  [1m[37mSELECT "characters".* FROM "characters" WHERE "characters"."id" = $1 LIMIT $2 FOR UPDATE[0m  [["id", "ab584912-26f0-4f2d-8a83-ac36cd945e52"], ["LIMIT", 1]]
+  [1m[36mSessionParticipant Load (1.1ms)[0m  [1m[34mSELECT "session_participants".* FROM "session_participants" WHERE "session_participants"."game_session_id" = $1 AND "session_participants"."character_id" = $2 LIMIT $3[0m  [["game_session_id", "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"], ["character_id", "ab584912-26f0-4f2d-8a83-ac36cd945e52"], ["LIMIT", 1]]
+  [1m[36mReward Exists? (1.3ms)[0m  [1m[34mSELECT 1 AS one FROM "rewards" WHERE "rewards"."game_session_id" = $1 AND "rewards"."character_id" = $2 LIMIT $3[0m  [["game_session_id", "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"], ["character_id", "ab584912-26f0-4f2d-8a83-ac36cd945e52"], ["LIMIT", 1]]
+  [1m[36mCACHE Community Load (0.0ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["LIMIT", 1]]
+  [1m[36mGameSession Load (0.9ms)[0m  [1m[34mSELECT "game_sessions".* FROM "game_sessions" WHERE "game_sessions"."id" = $1 LIMIT $2[0m  [["id", "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"], ["LIMIT", 1]]
+  [1m[36mCharacter Load (0.5ms)[0m  [1m[34mSELECT "characters".* FROM "characters" WHERE "characters"."id" = $1 LIMIT $2[0m  [["id", "ab584912-26f0-4f2d-8a83-ac36cd945e52"], ["LIMIT", 1]]
+  [1m[36mUser Load (0.5ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["LIMIT", 1]]
+  [1m[36mReward Create (0.9ms)[0m  [1m[32mINSERT INTO "rewards" ("community_id", "game_session_id", "character_id", "xp_amount", "gold_amount", "reason", "notes", "granted_by_user_id", "granted_at", "status", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING "id"[0m  [["community_id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["game_session_id", "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"], ["character_id", "ab584912-26f0-4f2d-8a83-ac36cd945e52"], ["xp_amount", 100], ["gold_amount", "10.0"], ["reason", "Conclusão"], ["notes", nil], ["granted_by_user_id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["granted_at", "2026-05-27 09:08:55.024685"], ["status", 1], ["created_at", "2026-05-27 09:08:55.031451"], ["updated_at", "2026-05-27 09:08:55.031451"]]
+  [1m[36mCharacter Update (0.7ms)[0m  [1m[33mUPDATE "characters" SET "current_xp" = $1, "current_gold" = $2, "updated_at" = $3 WHERE "characters"."id" = $4[0m  [["current_xp", 100], ["current_gold", "10.0"], ["updated_at", "2026-05-27 09:08:55.033507"], ["id", "ab584912-26f0-4f2d-8a83-ac36cd945e52"]]
+  [1m[36mCharacter Load (0.5ms)[0m  [1m[34mSELECT "characters".* FROM "characters" WHERE "characters"."id" = $1 LIMIT $2[0m  [["id", "ab584912-26f0-4f2d-8a83-ac36cd945e52"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["LIMIT", 1]]
+  [1m[36mUser Load (0.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["LIMIT", 1]]
+  [1m[36mCharacterLedger Create (1.6ms)[0m  [1m[32mINSERT INTO "character_ledgers" ("character_id", "community_id", "event_type", "xp_delta", "gold_delta", "level_before", "level_after", "related_session_id", "related_reward_id", "created_by_user_id", "reason", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING "id"[0m  [["character_id", "ab584912-26f0-4f2d-8a83-ac36cd945e52"], ["community_id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["event_type", 0], ["xp_delta", 100], ["gold_delta", nil], ["level_before", 1], ["level_after", 1], ["related_session_id", "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"], ["related_reward_id", "9a2f050b-1468-4529-8fd8-01c5acc57a61"], ["created_by_user_id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["reason", "Conclusão"], ["created_at", "2026-05-27 09:08:55.042978"], ["updated_at", "2026-05-27 09:08:55.042978"]]
+  [1m[36mCharacter Load (0.5ms)[0m  [1m[34mSELECT "characters".* FROM "characters" WHERE "characters"."id" = $1 LIMIT $2[0m  [["id", "ab584912-26f0-4f2d-8a83-ac36cd945e52"], ["LIMIT", 1]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["LIMIT", 1]]
+  [1m[36mUser Load (0.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["LIMIT", 1]]
+  [1m[36mCharacterLedger Create (0.8ms)[0m  [1m[32mINSERT INTO "character_ledgers" ("character_id", "community_id", "event_type", "xp_delta", "gold_delta", "level_before", "level_after", "related_session_id", "related_reward_id", "created_by_user_id", "reason", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) RETURNING "id"[0m  [["character_id", "ab584912-26f0-4f2d-8a83-ac36cd945e52"], ["community_id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["event_type", 1], ["xp_delta", nil], ["gold_delta", "10.0"], ["level_before", 1], ["level_after", 1], ["related_session_id", "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"], ["related_reward_id", "9a2f050b-1468-4529-8fd8-01c5acc57a61"], ["created_by_user_id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["reason", "Conclusão"], ["created_at", "2026-05-27 09:08:55.047528"], ["updated_at", "2026-05-27 09:08:55.047528"]]
+  [1m[36mCommunity Load (0.4ms)[0m  [1m[34mSELECT "communities".* FROM "communities" WHERE "communities"."id" = $1 LIMIT $2[0m  [["id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["LIMIT", 1]]
+  [1m[36mUser Load (0.4ms)[0m  [1m[34mSELECT "users".* FROM "users" WHERE "users"."id" = $1 LIMIT $2[0m  [["id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["LIMIT", 1]]
+  [1m[36mAuditLog Create (1.2ms)[0m  [1m[32mINSERT INTO "audit_logs" ("community_id", "actor_user_id", "action", "entity_type", "entity_id", "before", "after", "reason", "created_at", "updated_at") VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING "id"[0m  [["community_id", "2dbc2935-2e90-46c1-bac7-d729b1bc1b71"], ["actor_user_id", "f3eac81c-d8a3-4a88-b210-abbc0634dd18"], ["action", "reward.grant"], ["entity_type", "Reward"], ["entity_id", "9a2f050b-1468-4529-8fd8-01c5acc57a61"], ["before", nil], ["after", "{\"id\":\"9a2f050b-1468-4529-8fd8-01c5acc57a61\",\"character_id\":\"ab584912-26f0-4f2d-8a83-ac36cd945e52\",\"game_session_id\":\"1ce0328f-8e17-4329-b196-dfbbdb9b3bde\",\"xp_amount\":100,\"gold_amount\":\"10.0\"}"], ["reason", "Conclusão"], ["created_at", "2026-05-27 09:08:55.055452"], ["updated_at", "2026-05-27 09:08:55.055452"]]
+  [1m[36mGameSession Update (0.6ms)[0m  [1m[33mUPDATE "game_sessions" SET "reward_status" = $1, "updated_at" = $2 WHERE "game_sessions"."id" = $3[0m  [["reward_status", 2], ["updated_at", "2026-05-27 09:08:55.057247"], ["id", "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mSAVEPOINT active_record_1[0m
+  [1m[36mIdempotencyKey Update (1.0ms)[0m  [1m[33mUPDATE "idempotency_keys" SET "response_status" = $1, "response_headers" = $2, "response_body" = $3, "locked_at" = $4, "updated_at" = $5 WHERE "idempotency_keys"."id" = $6[0m  [["response_status", 201], ["response_headers", "{}"], ["response_body", "{\"created_rewards\":1}"], ["locked_at", nil], ["updated_at", "2026-05-27 09:08:55.059705"], ["id", "a1928c82-b212-44f6-a7b4-f05743875893"]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mRELEASE SAVEPOINT active_record_1[0m
+Completed 201 Created in 68ms (Views: 0.1ms | ActiveRecord: 34.0ms (31 queries, 1 cached) | GC: 0.0ms)
+Started POST "/communities/2dbc2935-2e90-46c1-bac7-d729b1bc1b71/sessions/1ce0328f-8e17-4329-b196-dfbbdb9b3bde/rewards/grant" for 127.0.0.1 at 2026-05-27 06:08:55 -0300
+Processing by RewardsController#grant as HTML
+  Parameters: {"grant" => {"actor_discord_user_id" => "u1", "reason" => "Conclusão", "rewards" => [{"character_id" => "ab584912-26f0-4f2d-8a83-ac36cd945e52", "xp_amount" => "100", "gold_amount" => "10"}]}, "community_id" => "2dbc2935-2e90-46c1-bac7-d729b1bc1b71", "session_id" => "1ce0328f-8e17-4329-b196-dfbbdb9b3bde"}
+  [1m[36mApiToken Load (0.5ms)[0m  [1m[34mSELECT "api_tokens".* FROM "api_tokens" WHERE "api_tokens"."token_digest" = $1 LIMIT $2[0m  [["token_digest", "[FILTERED]"], ["LIMIT", 1]]
+  [1m[36mApiToken Update (0.5ms)[0m  [1m[33mUPDATE "api_tokens" SET "last_used_at" = $1 WHERE "api_tokens"."id" = $2[0m  [["last_used_at", "2026-05-27 09:08:55.064174"], ["id", "7d89dbab-726d-40e1-a05a-7e24ba071be2"]]
+  [1m[36mIdempotencyKey Load (0.5ms)[0m  [1m[34mSELECT "idempotency_keys".* FROM "idempotency_keys" WHERE "idempotency_keys"."api_token_id" = $1 AND "idempotency_keys"."key" = $2 AND "idempotency_keys"."request_method" = $3 AND "idempotency_keys"."request_path" = $4 LIMIT $5[0m  [["api_token_id", "[FILTERED]"], ["key", "k1"], ["request_method", "POST"], ["request_path", "/communities/2dbc2935-2e90-46c1-bac7-d729b1bc1b71/sessions/1ce0328f-8e17-4329-b196-dfbbdb9b3bde/rewards/grant"], ["LIMIT", 1]]
+Completed 201 Created in 4ms (Views: 0.1ms | ActiveRecord: 1.4ms (3 queries, 0 cached) | GC: 0.0ms)
+  [1m[36mCharacter Load (0.5ms)[0m  [1m[34mSELECT "characters".* FROM "characters" WHERE "characters"."id" = $1 LIMIT $2[0m  [["id", "ab584912-26f0-4f2d-8a83-ac36cd945e52"], ["LIMIT", 1]]
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[31mROLLBACK[0m

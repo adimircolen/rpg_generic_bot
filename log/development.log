@@ -1,0 +1,794 @@
+  [1m[35mSQL (0.7ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (93.3ms)[0m  [1m[35mDROP DATABASE IF EXISTS "rpg_generic_bot_development" /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.4ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (60.2ms)[0m  [1m[35mDROP DATABASE IF EXISTS "rpg_generic_bot_test" /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.4ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (222.2ms)[0m  [1m[35mCREATE DATABASE "rpg_generic_bot_development" ENCODING = 'unicode' /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (146.1ms)[0m  [1m[35mCREATE DATABASE "rpg_generic_bot_test" ENCODING = 'unicode' /*application='RpgGenericBot'*/[0m
+  [1m[35m (11.4ms)[0m  [1m[35mCREATE TABLE "schema_migrations" ("version" character varying NOT NULL PRIMARY KEY) /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.3ms)[0m  [1m[35mCREATE TABLE "ar_internal_metadata" ("key" character varying NOT NULL PRIMARY KEY, "value" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='RpgGenericBot'*/[0m
+  [1m[35m (0.6ms)[0m  [1m[34mSELECT pg_try_advisory_lock(522531346765583190) /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (1.4ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (1.9ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Create (2.1ms)[0m  [1m[32mINSERT INTO "ar_internal_metadata" ("key", "value", "created_at", "updated_at") VALUES ('environment', 'development', '2026-05-27 08:56:27.859492', '2026-05-27 08:56:27.859494') RETURNING "key" /*application='RpgGenericBot'*/[0m
+Migrating to EnablePgcrypto (20260527084821)
+  [1m[36mTRANSACTION (0.6ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (12.7ms)[0m  [1m[35mCREATE EXTENSION IF NOT EXISTS "pgcrypto" /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084821') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.5ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCommunities (20260527084834)
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (9.1ms)[0m  [1m[35mCREATE TABLE "communities" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "discord_guild_id" character varying NOT NULL, "name" character varying NOT NULL, "default_timezone" character varying NOT NULL, "max_character_level" integer DEFAULT 20 NOT NULL, "xp_policy" integer NOT NULL, "reward_policy" integer NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_communities_on_discord_guild_id" ON "communities" ("discord_guild_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084834') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateUsers (20260527084838)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.6ms)[0m  [1m[35mCREATE TABLE "users" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "discord_user_id" character varying NOT NULL, "username" character varying, "display_name" character varying, "email" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_users_on_discord_user_id" ON "users" ("discord_user_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084838') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCommunityMembers (20260527084855)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.0ms)[0m  [1m[35mCREATE TABLE "community_members" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "user_id" uuid NOT NULL, "role" integer NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "joined_at" timestamp(6), "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_880260e18d"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_0f0591ae60"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_community_members_on_community_id" ON "community_members" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_community_members_on_user_id" ON "community_members" ("user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.9ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_community_members_on_community_id_and_user_id" ON "community_members" ("community_id", "user_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084855') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateSpecies (20260527084913)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.1ms)[0m  [1m[35mCREATE TABLE "species" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid, "name" character varying NOT NULL, "source" character varying, "is_playable" boolean DEFAULT TRUE NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_678b453e48"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.9ms)[0m  [1m[35mCREATE INDEX "index_species_on_community_id" ON "species" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.5ms)[0m  [1m[35mCREATE INDEX "index_species_on_community_id" ON "species" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[31mROLLBACK /*application='RpgGenericBot'*/[0m
+  [1m[35m (0.5ms)[0m  [1m[34mSELECT pg_advisory_unlock(522531346765583190) /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (2.2ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (1.9ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.4ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (0.4ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.6ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (0.4ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.4ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (141.7ms)[0m  [1m[35mDROP DATABASE IF EXISTS "rpg_generic_bot_development" /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (84.4ms)[0m  [1m[35mDROP DATABASE IF EXISTS "rpg_generic_bot_test" /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (99.1ms)[0m  [1m[35mCREATE DATABASE "rpg_generic_bot_development" ENCODING = 'unicode' /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (98.7ms)[0m  [1m[35mCREATE DATABASE "rpg_generic_bot_test" ENCODING = 'unicode' /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.2ms)[0m  [1m[35mCREATE TABLE "schema_migrations" ("version" character varying NOT NULL PRIMARY KEY) /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.3ms)[0m  [1m[35mCREATE TABLE "ar_internal_metadata" ("key" character varying NOT NULL PRIMARY KEY, "value" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='RpgGenericBot'*/[0m
+  [1m[35m (0.5ms)[0m  [1m[34mSELECT pg_try_advisory_lock(522531346765583190) /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (1.0ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (1.4ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Create (1.3ms)[0m  [1m[32mINSERT INTO "ar_internal_metadata" ("key", "value", "created_at", "updated_at") VALUES ('environment', 'development', '2026-05-27 08:56:50.825349', '2026-05-27 08:56:50.825351') RETURNING "key" /*application='RpgGenericBot'*/[0m
+Migrating to EnablePgcrypto (20260527084821)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (5.7ms)[0m  [1m[35mCREATE EXTENSION IF NOT EXISTS "pgcrypto" /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084821') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.4ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCommunities (20260527084834)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.0ms)[0m  [1m[35mCREATE TABLE "communities" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "discord_guild_id" character varying NOT NULL, "name" character varying NOT NULL, "default_timezone" character varying NOT NULL, "max_character_level" integer DEFAULT 20 NOT NULL, "xp_policy" integer NOT NULL, "reward_policy" integer NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_communities_on_discord_guild_id" ON "communities" ("discord_guild_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084834') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateUsers (20260527084838)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (5.9ms)[0m  [1m[35mCREATE TABLE "users" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "discord_user_id" character varying NOT NULL, "username" character varying, "display_name" character varying, "email" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_users_on_discord_user_id" ON "users" ("discord_user_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084838') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCommunityMembers (20260527084855)
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.2ms)[0m  [1m[35mCREATE TABLE "community_members" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "user_id" uuid NOT NULL, "role" integer NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "joined_at" timestamp(6), "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_880260e18d"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_0f0591ae60"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_community_members_on_community_id" ON "community_members" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_community_members_on_user_id" ON "community_members" ("user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_community_members_on_community_id_and_user_id" ON "community_members" ("community_id", "user_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084855') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateSpecies (20260527084913)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (9.3ms)[0m  [1m[35mCREATE TABLE "species" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid, "name" character varying NOT NULL, "source" character varying, "is_playable" boolean DEFAULT TRUE NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_678b453e48"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_species_on_community_id" ON "species" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_species_on_is_active" ON "species" ("is_active") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084913') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateBackgrounds (20260527084914)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.2ms)[0m  [1m[35mCREATE TABLE "backgrounds" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid, "name" character varying NOT NULL, "source" character varying, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_bff3292e1e"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.9ms)[0m  [1m[35mCREATE INDEX "index_backgrounds_on_community_id" ON "backgrounds" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_backgrounds_on_is_active" ON "backgrounds" ("is_active") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084914') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateGameClasses (20260527084915)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.2ms)[0m  [1m[35mCREATE TABLE "game_classes" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid, "name" character varying NOT NULL, "source" character varying, "is_playable" boolean DEFAULT TRUE NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_3a2d943534"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_game_classes_on_community_id" ON "game_classes" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_game_classes_on_is_active" ON "game_classes" ("is_active") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084915') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateSubclasses (20260527084917)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.3ms)[0m  [1m[35mCREATE TABLE "subclasses" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "game_class_id" uuid NOT NULL, "name" character varying NOT NULL, "source" character varying, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_89e73c85fe"
+FOREIGN KEY ("game_class_id")
+  REFERENCES "game_classes" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (3.0ms)[0m  [1m[35mCREATE INDEX "index_subclasses_on_game_class_id" ON "subclasses" ("game_class_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (3.1ms)[0m  [1m[35mCREATE INDEX "index_subclasses_on_is_active" ON "subclasses" ("is_active") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084917') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCharacters (20260527084928)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (9.1ms)[0m  [1m[35mCREATE TABLE "characters" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "user_id" uuid NOT NULL, "name" character varying NOT NULL, "species_id" uuid, "background_id" uuid, "current_level" integer DEFAULT 1 NOT NULL, "current_xp" integer DEFAULT 0 NOT NULL, "current_gold" decimal(12,2) DEFAULT 0.0 NOT NULL, "status" integer NOT NULL, "notes" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_1d1049a822"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_53a8ea746c"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+, CONSTRAINT "fk_rails_0e9acf526c"
+FOREIGN KEY ("species_id")
+  REFERENCES "species" ("id")
+, CONSTRAINT "fk_rails_4fae6534b3"
+FOREIGN KEY ("background_id")
+  REFERENCES "backgrounds" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_characters_on_community_id" ON "characters" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_characters_on_user_id" ON "characters" ("user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_characters_on_species_id" ON "characters" ("species_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_characters_on_background_id" ON "characters" ("background_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.9ms)[0m  [1m[35mCREATE INDEX "index_characters_on_community_id_and_user_id" ON "characters" ("community_id", "user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.9ms)[0m  [1m[35mCREATE INDEX "index_characters_on_status" ON "characters" ("status") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084928') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.3ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCharacterClassProgressions (20260527084931)
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.0ms)[0m  [1m[35mCREATE TABLE "character_class_progressions" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "character_id" uuid NOT NULL, "game_class_id" uuid NOT NULL, "subclass_id" uuid, "level" integer NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_a3ba17c412"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_3e989a786c"
+FOREIGN KEY ("game_class_id")
+  REFERENCES "game_classes" ("id")
+, CONSTRAINT "fk_rails_7e3ff9219b"
+FOREIGN KEY ("subclass_id")
+  REFERENCES "subclasses" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (3.1ms)[0m  [1m[35mCREATE INDEX "index_character_class_progressions_on_character_id" ON "character_class_progressions" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_character_class_progressions_on_game_class_id" ON "character_class_progressions" ("game_class_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_character_class_progressions_on_subclass_id" ON "character_class_progressions" ("subclass_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_ccp_character_class_unique" ON "character_class_progressions" ("character_id", "game_class_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084931') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateGameSessions (20260527084940)
+  [1m[36mTRANSACTION (0.6ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.9ms)[0m  [1m[35mCREATE TABLE "game_sessions" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "title" character varying NOT NULL, "code" character varying, "description" text, "dm_user_id" uuid NOT NULL, "scheduled_start_at" timestamp(6), "scheduled_end_at" timestamp(6), "actual_start_at" timestamp(6), "actual_end_at" timestamp(6), "min_level" integer, "max_level" integer, "min_players" integer, "max_players" integer NOT NULL, "status" integer NOT NULL, "reward_status" integer NOT NULL, "location" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_361f8a5096"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_e286b20719"
+FOREIGN KEY ("dm_user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_community_id" ON "game_sessions" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_dm_user_id" ON "game_sessions" ("dm_user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (3.0ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_community_id_and_status" ON "game_sessions" ("community_id", "status") /*application='RpgGenericBot'*/[0m
+  [1m[35m (3.4ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_community_id_and_scheduled_start_at" ON "game_sessions" ("community_id", "scheduled_start_at") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.6ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084940') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.4ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateSessionApplications (20260527084943)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.6ms)[0m  [1m[35mCREATE TABLE "session_applications" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "game_session_id" uuid NOT NULL, "character_id" uuid NOT NULL, "user_id" uuid NOT NULL, "status" integer NOT NULL, "applied_at" timestamp(6) NOT NULL, "confirmed_at" timestamp(6), "notes" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_fcec02543c"
+FOREIGN KEY ("game_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_0ec216dd42"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_a2e829ea51"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_game_session_id" ON "session_applications" ("game_session_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_character_id" ON "session_applications" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_user_id" ON "session_applications" ("user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_session_apps_session_character_unique" ON "session_applications" ("game_session_id", "character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.9ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_game_session_id_and_status" ON "session_applications" ("game_session_id", "status") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084943') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateSessionParticipants (20260527084946)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.9ms)[0m  [1m[35mCREATE TABLE "session_participants" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "game_session_id" uuid NOT NULL, "character_id" uuid NOT NULL, "user_id" uuid NOT NULL, "attendance_status" integer NOT NULL, "joined_at" timestamp(6), "left_at" timestamp(6), "notes" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_d5a9cb7490"
+FOREIGN KEY ("game_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_c82d469aee"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_1d0ee5bc82"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_session_participants_on_game_session_id" ON "session_participants" ("game_session_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_session_participants_on_character_id" ON "session_participants" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_session_participants_on_user_id" ON "session_participants" ("user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_session_participants_session_character_unique" ON "session_participants" ("game_session_id", "character_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084946') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateRewards (20260527085000)
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.9ms)[0m  [1m[35mCREATE TABLE "rewards" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "game_session_id" uuid NOT NULL, "character_id" uuid NOT NULL, "xp_amount" integer DEFAULT 0 NOT NULL, "gold_amount" decimal(12,2) DEFAULT 0.0 NOT NULL, "reason" character varying, "notes" text, "granted_by_user_id" uuid NOT NULL, "granted_at" timestamp(6) NOT NULL, "status" integer NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_6a4f362bc8"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_53e9b54d76"
+FOREIGN KEY ("game_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_32511faf3d"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_44931d81ab"
+FOREIGN KEY ("granted_by_user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (3.2ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_community_id" ON "rewards" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_game_session_id" ON "rewards" ("game_session_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_character_id" ON "rewards" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_granted_by_user_id" ON "rewards" ("granted_by_user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.9ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_rewards_session_character_unique" ON "rewards" ("game_session_id", "character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (1.5ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_character_id" ON "rewards" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[31mROLLBACK /*application='RpgGenericBot'*/[0m
+  [1m[35m (0.5ms)[0m  [1m[34mSELECT pg_advisory_unlock(522531346765583190) /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (2.0ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (1.5ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.4ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (0.4ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.5ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (0.5ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (137.6ms)[0m  [1m[35mDROP DATABASE IF EXISTS "rpg_generic_bot_development" /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (83.1ms)[0m  [1m[35mDROP DATABASE IF EXISTS "rpg_generic_bot_test" /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.4ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (100.8ms)[0m  [1m[35mCREATE DATABASE "rpg_generic_bot_development" ENCODING = 'unicode' /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (89.3ms)[0m  [1m[35mCREATE DATABASE "rpg_generic_bot_test" ENCODING = 'unicode' /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.9ms)[0m  [1m[35mCREATE TABLE "schema_migrations" ("version" character varying NOT NULL PRIMARY KEY) /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.5ms)[0m  [1m[35mCREATE TABLE "ar_internal_metadata" ("key" character varying NOT NULL PRIMARY KEY, "value" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='RpgGenericBot'*/[0m
+  [1m[35m (0.4ms)[0m  [1m[34mSELECT pg_try_advisory_lock(522531346765583190) /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (1.0ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (1.5ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Create (1.4ms)[0m  [1m[32mINSERT INTO "ar_internal_metadata" ("key", "value", "created_at", "updated_at") VALUES ('environment', 'development', '2026-05-27 08:57:09.202060', '2026-05-27 08:57:09.202062') RETURNING "key" /*application='RpgGenericBot'*/[0m
+Migrating to EnablePgcrypto (20260527084821)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (6.2ms)[0m  [1m[35mCREATE EXTENSION IF NOT EXISTS "pgcrypto" /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084821') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.3ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCommunities (20260527084834)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.0ms)[0m  [1m[35mCREATE TABLE "communities" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "discord_guild_id" character varying NOT NULL, "name" character varying NOT NULL, "default_timezone" character varying NOT NULL, "max_character_level" integer DEFAULT 20 NOT NULL, "xp_policy" integer NOT NULL, "reward_policy" integer NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_communities_on_discord_guild_id" ON "communities" ("discord_guild_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084834') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateUsers (20260527084838)
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (5.9ms)[0m  [1m[35mCREATE TABLE "users" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "discord_user_id" character varying NOT NULL, "username" character varying, "display_name" character varying, "email" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_users_on_discord_user_id" ON "users" ("discord_user_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084838') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCommunityMembers (20260527084855)
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (5.7ms)[0m  [1m[35mCREATE TABLE "community_members" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "user_id" uuid NOT NULL, "role" integer NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "joined_at" timestamp(6), "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_880260e18d"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_0f0591ae60"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_community_members_on_community_id" ON "community_members" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_community_members_on_user_id" ON "community_members" ("user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_community_members_on_community_id_and_user_id" ON "community_members" ("community_id", "user_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084855') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateSpecies (20260527084913)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.5ms)[0m  [1m[35mCREATE TABLE "species" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid, "name" character varying NOT NULL, "source" character varying, "is_playable" boolean DEFAULT TRUE NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_678b453e48"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_species_on_community_id" ON "species" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_species_on_is_active" ON "species" ("is_active") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084913') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateBackgrounds (20260527084914)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.0ms)[0m  [1m[35mCREATE TABLE "backgrounds" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid, "name" character varying NOT NULL, "source" character varying, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_bff3292e1e"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_backgrounds_on_community_id" ON "backgrounds" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_backgrounds_on_is_active" ON "backgrounds" ("is_active") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084914') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateGameClasses (20260527084915)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.6ms)[0m  [1m[35mCREATE TABLE "game_classes" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid, "name" character varying NOT NULL, "source" character varying, "is_playable" boolean DEFAULT TRUE NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_3a2d943534"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_game_classes_on_community_id" ON "game_classes" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_game_classes_on_is_active" ON "game_classes" ("is_active") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084915') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateSubclasses (20260527084917)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.8ms)[0m  [1m[35mCREATE TABLE "subclasses" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "game_class_id" uuid NOT NULL, "name" character varying NOT NULL, "source" character varying, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_89e73c85fe"
+FOREIGN KEY ("game_class_id")
+  REFERENCES "game_classes" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_subclasses_on_game_class_id" ON "subclasses" ("game_class_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_subclasses_on_is_active" ON "subclasses" ("is_active") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084917') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCharacters (20260527084928)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.5ms)[0m  [1m[35mCREATE TABLE "characters" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "user_id" uuid NOT NULL, "name" character varying NOT NULL, "species_id" uuid, "background_id" uuid, "current_level" integer DEFAULT 1 NOT NULL, "current_xp" integer DEFAULT 0 NOT NULL, "current_gold" decimal(12,2) DEFAULT 0.0 NOT NULL, "status" integer NOT NULL, "notes" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_1d1049a822"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_53a8ea746c"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+, CONSTRAINT "fk_rails_0e9acf526c"
+FOREIGN KEY ("species_id")
+  REFERENCES "species" ("id")
+, CONSTRAINT "fk_rails_4fae6534b3"
+FOREIGN KEY ("background_id")
+  REFERENCES "backgrounds" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_characters_on_community_id" ON "characters" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_characters_on_user_id" ON "characters" ("user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_characters_on_species_id" ON "characters" ("species_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_characters_on_background_id" ON "characters" ("background_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_characters_on_community_id_and_user_id" ON "characters" ("community_id", "user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_characters_on_status" ON "characters" ("status") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084928') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCharacterClassProgressions (20260527084931)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.4ms)[0m  [1m[35mCREATE TABLE "character_class_progressions" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "character_id" uuid NOT NULL, "game_class_id" uuid NOT NULL, "subclass_id" uuid, "level" integer NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_a3ba17c412"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_3e989a786c"
+FOREIGN KEY ("game_class_id")
+  REFERENCES "game_classes" ("id")
+, CONSTRAINT "fk_rails_7e3ff9219b"
+FOREIGN KEY ("subclass_id")
+  REFERENCES "subclasses" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_character_class_progressions_on_character_id" ON "character_class_progressions" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_character_class_progressions_on_game_class_id" ON "character_class_progressions" ("game_class_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_character_class_progressions_on_subclass_id" ON "character_class_progressions" ("subclass_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_ccp_character_class_unique" ON "character_class_progressions" ("character_id", "game_class_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084931') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateGameSessions (20260527084940)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.1ms)[0m  [1m[35mCREATE TABLE "game_sessions" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "title" character varying NOT NULL, "code" character varying, "description" text, "dm_user_id" uuid NOT NULL, "scheduled_start_at" timestamp(6), "scheduled_end_at" timestamp(6), "actual_start_at" timestamp(6), "actual_end_at" timestamp(6), "min_level" integer, "max_level" integer, "min_players" integer, "max_players" integer NOT NULL, "status" integer NOT NULL, "reward_status" integer NOT NULL, "location" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_361f8a5096"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_e286b20719"
+FOREIGN KEY ("dm_user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_community_id" ON "game_sessions" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (3.1ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_dm_user_id" ON "game_sessions" ("dm_user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_community_id_and_status" ON "game_sessions" ("community_id", "status") /*application='RpgGenericBot'*/[0m
+  [1m[35m (3.2ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_community_id_and_scheduled_start_at" ON "game_sessions" ("community_id", "scheduled_start_at") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.6ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084940') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateSessionApplications (20260527084943)
+  [1m[36mTRANSACTION (0.6ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.2ms)[0m  [1m[35mCREATE TABLE "session_applications" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "game_session_id" uuid NOT NULL, "character_id" uuid NOT NULL, "user_id" uuid NOT NULL, "status" integer NOT NULL, "applied_at" timestamp(6) NOT NULL, "confirmed_at" timestamp(6), "notes" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_fcec02543c"
+FOREIGN KEY ("game_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_0ec216dd42"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_a2e829ea51"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_game_session_id" ON "session_applications" ("game_session_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_character_id" ON "session_applications" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_user_id" ON "session_applications" ("user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_session_apps_session_character_unique" ON "session_applications" ("game_session_id", "character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_game_session_id_and_status" ON "session_applications" ("game_session_id", "status") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084943') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateSessionParticipants (20260527084946)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.4ms)[0m  [1m[35mCREATE TABLE "session_participants" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "game_session_id" uuid NOT NULL, "character_id" uuid NOT NULL, "user_id" uuid NOT NULL, "attendance_status" integer NOT NULL, "joined_at" timestamp(6), "left_at" timestamp(6), "notes" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_d5a9cb7490"
+FOREIGN KEY ("game_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_c82d469aee"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_1d0ee5bc82"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_session_participants_on_game_session_id" ON "session_participants" ("game_session_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_session_participants_on_character_id" ON "session_participants" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_session_participants_on_user_id" ON "session_participants" ("user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_session_participants_session_character_unique" ON "session_participants" ("game_session_id", "character_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084946') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateRewards (20260527085000)
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.1ms)[0m  [1m[35mCREATE TABLE "rewards" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "game_session_id" uuid NOT NULL, "character_id" uuid NOT NULL, "xp_amount" integer DEFAULT 0 NOT NULL, "gold_amount" decimal(12,2) DEFAULT 0.0 NOT NULL, "reason" character varying, "notes" text, "granted_by_user_id" uuid NOT NULL, "granted_at" timestamp(6) NOT NULL, "status" integer NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_6a4f362bc8"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_53e9b54d76"
+FOREIGN KEY ("game_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_32511faf3d"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_44931d81ab"
+FOREIGN KEY ("granted_by_user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_community_id" ON "rewards" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_game_session_id" ON "rewards" ("game_session_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_character_id" ON "rewards" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.4ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_granted_by_user_id" ON "rewards" ("granted_by_user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_rewards_session_character_unique" ON "rewards" ("game_session_id", "character_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085000') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCharacterLedgers (20260527085003)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.6ms)[0m  [1m[35mCREATE TABLE "character_ledgers" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "character_id" uuid NOT NULL, "community_id" uuid NOT NULL, "event_type" integer NOT NULL, "xp_delta" integer, "gold_delta" decimal(12,2), "level_before" integer, "level_after" integer, "related_session_id" uuid, "related_reward_id" uuid, "created_by_user_id" uuid NOT NULL, "reason" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_cd3fa8dd4e"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_7b8152f17c"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_781f774a4b"
+FOREIGN KEY ("related_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_2f0a0d5f66"
+FOREIGN KEY ("related_reward_id")
+  REFERENCES "rewards" ("id")
+, CONSTRAINT "fk_rails_c211eb3955"
+FOREIGN KEY ("created_by_user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_character_id" ON "character_ledgers" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_community_id" ON "character_ledgers" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_related_session_id" ON "character_ledgers" ("related_session_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_related_reward_id" ON "character_ledgers" ("related_reward_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_created_by_user_id" ON "character_ledgers" ("created_by_user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.9ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_character_id_and_created_at" ON "character_ledgers" ("character_id", "created_at") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085003') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateXpProgressionRules (20260527085006)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (4.8ms)[0m  [1m[35mCREATE TABLE "xp_progression_rules" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "level" integer NOT NULL, "required_total_xp" integer NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_b1868b059c"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (3.0ms)[0m  [1m[35mCREATE INDEX "index_xp_progression_rules_on_community_id" ON "xp_progression_rules" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_xp_rules_active_unique" ON "xp_progression_rules" ("community_id", "level") WHERE "is_active" /*application='RpgGenericBot'*/[0m
+  [1m[35m (1.1ms)[0m  [1m[35mCREATE INDEX "index_xp_progression_rules_on_community_id" ON "xp_progression_rules" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[31mROLLBACK /*application='RpgGenericBot'*/[0m
+  [1m[35m (0.5ms)[0m  [1m[34mSELECT pg_advisory_unlock(522531346765583190) /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (1.8ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (1.5ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.4ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (0.5ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.5ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (0.4ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.4ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (138.3ms)[0m  [1m[35mDROP DATABASE IF EXISTS "rpg_generic_bot_development" /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (83.8ms)[0m  [1m[35mDROP DATABASE IF EXISTS "rpg_generic_bot_test" /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (91.6ms)[0m  [1m[35mCREATE DATABASE "rpg_generic_bot_development" ENCODING = 'unicode' /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.4ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35m (90.7ms)[0m  [1m[35mCREATE DATABASE "rpg_generic_bot_test" ENCODING = 'unicode' /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.6ms)[0m  [1m[35mCREATE TABLE "schema_migrations" ("version" character varying NOT NULL PRIMARY KEY) /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.9ms)[0m  [1m[35mCREATE TABLE "ar_internal_metadata" ("key" character varying NOT NULL PRIMARY KEY, "value" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='RpgGenericBot'*/[0m
+  [1m[35m (0.5ms)[0m  [1m[34mSELECT pg_try_advisory_lock(522531346765583190) /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.9ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Load (1.6ms)[0m  [1m[34mSELECT * FROM "ar_internal_metadata" WHERE "ar_internal_metadata"."key" = 'environment' ORDER BY "ar_internal_metadata"."key" ASC LIMIT 1 /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::InternalMetadata Create (1.4ms)[0m  [1m[32mINSERT INTO "ar_internal_metadata" ("key", "value", "created_at", "updated_at") VALUES ('environment', 'development', '2026-05-27 08:57:23.733690', '2026-05-27 08:57:23.733693') RETURNING "key" /*application='RpgGenericBot'*/[0m
+Migrating to EnablePgcrypto (20260527084821)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (5.6ms)[0m  [1m[35mCREATE EXTENSION IF NOT EXISTS "pgcrypto" /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.6ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084821') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.4ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCommunities (20260527084834)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.1ms)[0m  [1m[35mCREATE TABLE "communities" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "discord_guild_id" character varying NOT NULL, "name" character varying NOT NULL, "default_timezone" character varying NOT NULL, "max_character_level" integer DEFAULT 20 NOT NULL, "xp_policy" integer NOT NULL, "reward_policy" integer NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_communities_on_discord_guild_id" ON "communities" ("discord_guild_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084834') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateUsers (20260527084838)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (5.8ms)[0m  [1m[35mCREATE TABLE "users" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "discord_user_id" character varying NOT NULL, "username" character varying, "display_name" character varying, "email" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='RpgGenericBot'*/[0m
+  [1m[35m (3.0ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_users_on_discord_user_id" ON "users" ("discord_user_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084838') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.0ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCommunityMembers (20260527084855)
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.4ms)[0m  [1m[35mCREATE TABLE "community_members" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "user_id" uuid NOT NULL, "role" integer NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "joined_at" timestamp(6), "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_880260e18d"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_0f0591ae60"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_community_members_on_community_id" ON "community_members" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_community_members_on_user_id" ON "community_members" ("user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_community_members_on_community_id_and_user_id" ON "community_members" ("community_id", "user_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084855') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateSpecies (20260527084913)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.1ms)[0m  [1m[35mCREATE TABLE "species" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid, "name" character varying NOT NULL, "source" character varying, "is_playable" boolean DEFAULT TRUE NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_678b453e48"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_species_on_community_id" ON "species" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_species_on_is_active" ON "species" ("is_active") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084913') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateBackgrounds (20260527084914)
+  [1m[36mTRANSACTION (0.3ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.6ms)[0m  [1m[35mCREATE TABLE "backgrounds" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid, "name" character varying NOT NULL, "source" character varying, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_bff3292e1e"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_backgrounds_on_community_id" ON "backgrounds" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_backgrounds_on_is_active" ON "backgrounds" ("is_active") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084914') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateGameClasses (20260527084915)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.2ms)[0m  [1m[35mCREATE TABLE "game_classes" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid, "name" character varying NOT NULL, "source" character varying, "is_playable" boolean DEFAULT TRUE NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_3a2d943534"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_game_classes_on_community_id" ON "game_classes" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_game_classes_on_is_active" ON "game_classes" ("is_active") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084915') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateSubclasses (20260527084917)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.7ms)[0m  [1m[35mCREATE TABLE "subclasses" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "game_class_id" uuid NOT NULL, "name" character varying NOT NULL, "source" character varying, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_89e73c85fe"
+FOREIGN KEY ("game_class_id")
+  REFERENCES "game_classes" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_subclasses_on_game_class_id" ON "subclasses" ("game_class_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_subclasses_on_is_active" ON "subclasses" ("is_active") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084917') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCharacters (20260527084928)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.5ms)[0m  [1m[35mCREATE TABLE "characters" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "user_id" uuid NOT NULL, "name" character varying NOT NULL, "species_id" uuid, "background_id" uuid, "current_level" integer DEFAULT 1 NOT NULL, "current_xp" integer DEFAULT 0 NOT NULL, "current_gold" decimal(12,2) DEFAULT 0.0 NOT NULL, "status" integer NOT NULL, "notes" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_1d1049a822"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_53a8ea746c"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+, CONSTRAINT "fk_rails_0e9acf526c"
+FOREIGN KEY ("species_id")
+  REFERENCES "species" ("id")
+, CONSTRAINT "fk_rails_4fae6534b3"
+FOREIGN KEY ("background_id")
+  REFERENCES "backgrounds" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_characters_on_community_id" ON "characters" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_characters_on_user_id" ON "characters" ("user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_characters_on_species_id" ON "characters" ("species_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_characters_on_background_id" ON "characters" ("background_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_characters_on_community_id_and_user_id" ON "characters" ("community_id", "user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_characters_on_status" ON "characters" ("status") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084928') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCharacterClassProgressions (20260527084931)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (5.8ms)[0m  [1m[35mCREATE TABLE "character_class_progressions" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "character_id" uuid NOT NULL, "game_class_id" uuid NOT NULL, "subclass_id" uuid, "level" integer NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_a3ba17c412"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_3e989a786c"
+FOREIGN KEY ("game_class_id")
+  REFERENCES "game_classes" ("id")
+, CONSTRAINT "fk_rails_7e3ff9219b"
+FOREIGN KEY ("subclass_id")
+  REFERENCES "subclasses" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_character_class_progressions_on_character_id" ON "character_class_progressions" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_character_class_progressions_on_game_class_id" ON "character_class_progressions" ("game_class_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_character_class_progressions_on_subclass_id" ON "character_class_progressions" ("subclass_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_ccp_character_class_unique" ON "character_class_progressions" ("character_id", "game_class_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084931') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateGameSessions (20260527084940)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.1ms)[0m  [1m[35mCREATE TABLE "game_sessions" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "title" character varying NOT NULL, "code" character varying, "description" text, "dm_user_id" uuid NOT NULL, "scheduled_start_at" timestamp(6), "scheduled_end_at" timestamp(6), "actual_start_at" timestamp(6), "actual_end_at" timestamp(6), "min_level" integer, "max_level" integer, "min_players" integer, "max_players" integer NOT NULL, "status" integer NOT NULL, "reward_status" integer NOT NULL, "location" character varying, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_361f8a5096"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_e286b20719"
+FOREIGN KEY ("dm_user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_community_id" ON "game_sessions" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_dm_user_id" ON "game_sessions" ("dm_user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_community_id_and_status" ON "game_sessions" ("community_id", "status") /*application='RpgGenericBot'*/[0m
+  [1m[35m (4.1ms)[0m  [1m[35mCREATE INDEX "index_game_sessions_on_community_id_and_scheduled_start_at" ON "game_sessions" ("community_id", "scheduled_start_at") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084940') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateSessionApplications (20260527084943)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.9ms)[0m  [1m[35mCREATE TABLE "session_applications" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "game_session_id" uuid NOT NULL, "character_id" uuid NOT NULL, "user_id" uuid NOT NULL, "status" integer NOT NULL, "applied_at" timestamp(6) NOT NULL, "confirmed_at" timestamp(6), "notes" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_fcec02543c"
+FOREIGN KEY ("game_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_0ec216dd42"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_a2e829ea51"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_game_session_id" ON "session_applications" ("game_session_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_character_id" ON "session_applications" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_user_id" ON "session_applications" ("user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_session_apps_session_character_unique" ON "session_applications" ("game_session_id", "character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_session_applications_on_game_session_id_and_status" ON "session_applications" ("game_session_id", "status") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084943') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.3ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateSessionParticipants (20260527084946)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.8ms)[0m  [1m[35mCREATE TABLE "session_participants" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "game_session_id" uuid NOT NULL, "character_id" uuid NOT NULL, "user_id" uuid NOT NULL, "attendance_status" integer NOT NULL, "joined_at" timestamp(6), "left_at" timestamp(6), "notes" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_d5a9cb7490"
+FOREIGN KEY ("game_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_c82d469aee"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_1d0ee5bc82"
+FOREIGN KEY ("user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_session_participants_on_game_session_id" ON "session_participants" ("game_session_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_session_participants_on_character_id" ON "session_participants" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_session_participants_on_user_id" ON "session_participants" ("user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (3.0ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_session_participants_session_character_unique" ON "session_participants" ("game_session_id", "character_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527084946') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateRewards (20260527085000)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.2ms)[0m  [1m[35mCREATE TABLE "rewards" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "game_session_id" uuid NOT NULL, "character_id" uuid NOT NULL, "xp_amount" integer DEFAULT 0 NOT NULL, "gold_amount" decimal(12,2) DEFAULT 0.0 NOT NULL, "reason" character varying, "notes" text, "granted_by_user_id" uuid NOT NULL, "granted_at" timestamp(6) NOT NULL, "status" integer NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_6a4f362bc8"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_53e9b54d76"
+FOREIGN KEY ("game_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_32511faf3d"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_44931d81ab"
+FOREIGN KEY ("granted_by_user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_community_id" ON "rewards" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_game_session_id" ON "rewards" ("game_session_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_character_id" ON "rewards" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_rewards_on_granted_by_user_id" ON "rewards" ("granted_by_user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_rewards_session_character_unique" ON "rewards" ("game_session_id", "character_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085000') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateCharacterLedgers (20260527085003)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (8.6ms)[0m  [1m[35mCREATE TABLE "character_ledgers" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "character_id" uuid NOT NULL, "community_id" uuid NOT NULL, "event_type" integer NOT NULL, "xp_delta" integer, "gold_delta" decimal(12,2), "level_before" integer, "level_after" integer, "related_session_id" uuid, "related_reward_id" uuid, "created_by_user_id" uuid NOT NULL, "reason" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_cd3fa8dd4e"
+FOREIGN KEY ("character_id")
+  REFERENCES "characters" ("id")
+, CONSTRAINT "fk_rails_7b8152f17c"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_781f774a4b"
+FOREIGN KEY ("related_session_id")
+  REFERENCES "game_sessions" ("id")
+, CONSTRAINT "fk_rails_2f0a0d5f66"
+FOREIGN KEY ("related_reward_id")
+  REFERENCES "rewards" ("id")
+, CONSTRAINT "fk_rails_c211eb3955"
+FOREIGN KEY ("created_by_user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.9ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_character_id" ON "character_ledgers" ("character_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_community_id" ON "character_ledgers" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_related_session_id" ON "character_ledgers" ("related_session_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_related_reward_id" ON "character_ledgers" ("related_reward_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_created_by_user_id" ON "character_ledgers" ("created_by_user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_character_ledgers_on_character_id_and_created_at" ON "character_ledgers" ("character_id", "created_at") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085003') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateXpProgressionRules (20260527085006)
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (4.3ms)[0m  [1m[35mCREATE TABLE "xp_progression_rules" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "level" integer NOT NULL, "required_total_xp" integer NOT NULL, "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_b1868b059c"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.5ms)[0m  [1m[35mCREATE INDEX "index_xp_progression_rules_on_community_id" ON "xp_progression_rules" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_xp_rules_active_unique" ON "xp_progression_rules" ("community_id", "level") WHERE "is_active" /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085006') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateRewardBands (20260527085010)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (4.8ms)[0m  [1m[35mCREATE TABLE "reward_bands" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "min_level" integer NOT NULL, "max_level" integer NOT NULL, "base_xp" integer NOT NULL, "base_gold" decimal(12,2) NOT NULL, "extra_gold_per_hour" decimal(12,2), "difficulty_multiplier" decimal(8,4), "is_active" boolean DEFAULT TRUE NOT NULL, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_b270e8e4cc"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_reward_bands_on_community_id" ON "reward_bands" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_reward_bands_on_community_id_and_is_active" ON "reward_bands" ("community_id", "is_active") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085010') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.1ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateAuditLogs (20260527085013)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (7.5ms)[0m  [1m[35mCREATE TABLE "audit_logs" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "community_id" uuid NOT NULL, "actor_user_id" uuid NOT NULL, "action" character varying NOT NULL, "entity_type" character varying NOT NULL, "entity_id" uuid NOT NULL, "before" jsonb, "after" jsonb, "reason" text, "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_7d63bd95f9"
+FOREIGN KEY ("community_id")
+  REFERENCES "communities" ("id")
+, CONSTRAINT "fk_rails_9fbae19ef7"
+FOREIGN KEY ("actor_user_id")
+  REFERENCES "users" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.8ms)[0m  [1m[35mCREATE INDEX "index_audit_logs_on_community_id" ON "audit_logs" ("community_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_audit_logs_on_actor_user_id" ON "audit_logs" ("actor_user_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_audit_logs_on_community_id_and_created_at" ON "audit_logs" ("community_id", "created_at") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.7ms)[0m  [1m[35mCREATE INDEX "index_audit_logs_on_entity_type_and_entity_id" ON "audit_logs" ("entity_type", "entity_id") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.4ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085013') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.2ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateApiTokens (20260527085016)
+  [1m[36mTRANSACTION (0.5ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (5.7ms)[0m  [1m[35mCREATE TABLE "api_tokens" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "token_digest" character varying NOT NULL, "name" character varying NOT NULL, "last_used_at" timestamp(6), "revoked_at" timestamp(6), "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE UNIQUE INDEX "index_api_tokens_on_token_digest" ON "api_tokens" ("token_digest") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085016') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.4ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+Migrating to CreateIdempotencyKeys (20260527085019)
+  [1m[36mTRANSACTION (0.4ms)[0m  [1m[35mBEGIN /*application='RpgGenericBot'*/[0m
+  [1m[35m (6.9ms)[0m  [1m[35mCREATE TABLE "idempotency_keys" ("id" uuid DEFAULT gen_random_uuid() NOT NULL PRIMARY KEY, "api_token_id" uuid NOT NULL, "key" character varying NOT NULL, "request_method" character varying NOT NULL, "request_path" character varying NOT NULL, "request_body_sha256" character varying NOT NULL, "response_status" integer, "response_headers" jsonb, "response_body" jsonb, "locked_at" timestamp(6), "created_at" timestamp(6) NOT NULL, "updated_at" timestamp(6) NOT NULL, CONSTRAINT "fk_rails_873edcb4a1"
+FOREIGN KEY ("api_token_id")
+  REFERENCES "api_tokens" ("id")
+) /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.6ms)[0m  [1m[35mCREATE INDEX "index_idempotency_keys_on_api_token_id" ON "idempotency_keys" ("api_token_id") /*application='RpgGenericBot'*/[0m
+  [1m[35m (2.9ms)[0m  [1m[35mCREATE UNIQUE INDEX "idx_idempotency_unique" ON "idempotency_keys" ("api_token_id", "key", "request_method", "request_path") /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Create (0.5ms)[0m  [1m[32mINSERT INTO "schema_migrations" ("version") VALUES ('20260527085019') RETURNING "version" /*application='RpgGenericBot'*/[0m
+  [1m[36mTRANSACTION (1.0ms)[0m  [1m[35mCOMMIT /*application='RpgGenericBot'*/[0m
+  [1m[35m (0.5ms)[0m  [1m[34mSELECT pg_advisory_unlock(522531346765583190) /*application='RpgGenericBot'*/[0m
+  [1m[36mActiveRecord::SchemaMigration Load (0.4ms)[0m  [1m[34mSELECT "schema_migrations"."version" FROM "schema_migrations" ORDER BY "schema_migrations"."version" ASC /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.4ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO "$user", public /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.3ms)[0m  [1m[35mSET search_path TO public /*application='RpgGenericBot'*/[0m
+  [1m[35mSQL (0.4ms)[0m  [1m[35mSET search_path TO "$user", public /*application='RpgGenericBot'*/[0m
